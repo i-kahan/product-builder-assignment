@@ -125,13 +125,13 @@ core flow.
 - Leave the README's "How I used AI" section as a draft for Ilan to finish.
 - Submission cleanup, just before the clean-clone check. Untrack the working files (they stay
   on disk, so the clock keeps running):
-  `git rm -q --cached --ignore-unmatch .claude/settings.json scripts/clock.sh templates/PLAN.md templates/README.md templates/workflow.dot docs/.gitkeep`
+  `git rm -q --cached --ignore-unmatch .claude/settings.json scripts/clock.sh scripts/make_zip.sh templates/PLAN.md templates/README.md templates/workflow.dot docs/.gitkeep`
   Then add those paths to `.git/info/exclude`; do the same for `pyproject.toml` if there is no
-  Python. Remove the mentions of the clock script, templates and this step from `AGENTS.md`,
+  Python. Remove the mentions of the scripts, templates and this step from `AGENTS.md`,
   and commit. Keep `PLAN.md`, `AGENTS.md`, `CLAUDE.md` and `standards/`.
 - Clean-clone check: clone the repo to a temporary folder, follow the README exactly, and open
-  the result the way the reviewer will. For a zip, use
-  `git archive --format=zip -o ../submission.zip HEAD` and check the unpacked copy.
+  the result the way the reviewer will. For a zip, run
+  `scripts/make_zip.sh` and check the unpacked copy.
 
 ## Read only when relevant
 
