@@ -5,6 +5,8 @@ Keep this to one page. Update it as work happens; delete sections that do not ap
 ## Goal
 - **User and problem:**
 - **Core flow that proves it is solved:**
+- **Direction chosen, and why over the others:**
+- **Ilan's ideas and changes:**
 - **Deliverable and how it is submitted:**
 
 ## Requirements

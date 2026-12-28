@@ -23,7 +23,8 @@ if [[ ! -f "$state/start" ]]; then
 fi
 
 min=$(( ($(date +%s) - $(cat "$state/start")) / 60 ))
-if   (( min < 10 )); then phase="Understand and plan. Ask Ilan to approve PLAN.md by minute 8."
+if   (( min < 9 )); then phase="Brainstorm with Ilan. Directions to him by minute 3, one chosen by minute 9."
+elif (( min < 12 )); then phase="Plan. Ilan approves PLAN.md by minute 12."
 elif (( min < 25 )); then phase="Working slice. The core flow must run end to end by minute 25."
 elif (( min < 32 )); then phase="MVP. Finish, test and commit every P0, in sequence. Extras may start only after that commit."
 elif (( min < 40 )); then phase="Extras. Only if the MVP is committed: P1s in parallel, merged by minute 40."

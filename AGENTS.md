@@ -13,8 +13,9 @@ Run `scripts/clock.sh` to see the time. Obey the phase it reports.
 
 | Minutes | Phase | Exit condition |
 |---|---|---|
-| 0-10 | Understand and plan | `PLAN.md` filled from `templates/PLAN.md`; Ilan approved it |
-| 10-25 | Working slice | The core flow runs end to end, however plain; committed |
+| 0-9 | Brainstorm with Ilan (below) | Ilan chose the direction |
+| 9-12 | Plan | `PLAN.md` filled from `templates/PLAN.md`; Ilan approved it |
+| 12-25 | Working slice | The core flow runs end to end, however plain; committed |
 | 25-32 | MVP | Every P0 done, tested and committed |
 | 32-43 | Extras | P1s built in parallel (section 4); all merged or dropped by minute 40 |
 | 43-52 | **Feature freeze**: review and verify | Independent review done; real defects fixed |
@@ -28,11 +29,28 @@ These are latest times. When an exit condition is met early, move on.
   feedback, then on a second review, not on new features.
 - When the slice runs, tell Ilan how to open it, and keep building.
 
+### Brainstorm
+
+Ilan's judgment is what should make this submission stand out. Do not write `PLAN.md` or code
+until he has chosen a direction.
+
+1. **By minute 3**, read everything and send one message he can read in a minute:
+   - What the brief really asks for, and anything surprising in the material.
+   - The obvious solution most candidates will build.
+   - 2-3 directions that differ in the user or problem they serve, not in the tech. For each:
+     the idea, why it would impress, its main risk, and whether it fits the time.
+   - Your pick and why, then at most 3 questions that only he can answer.
+2. **Then discuss.** Build on his ideas and combine them with yours. Say plainly when an idea is
+   weak, does not fit the time or misses a requirement, and offer a smaller version of it.
+   Keep replies short. If he has not given his own view yet, ask for it.
+3. **By minute 9**, restate the agreed direction in two sentences and write the plan. If it is
+   still open, recommend one direction and ask him to decide.
+
 ## 2. Autonomy
 
 Stop and ask Ilan only for:
-1. Plan approval: once, by minute 8, with your open questions in the same message. Give a
-   recommended answer to each question, so "Approved" is a complete reply.
+1. The brainstorm, then plan approval by minute 12. Give a recommended answer to any question
+   left in the plan, so "Approved" is a complete reply.
 2. An ambiguity where the answers lead to different products.
 3. Credentials, spending money, publishing, or anything irreversible.
 
