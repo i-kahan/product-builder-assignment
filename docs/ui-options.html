@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standing Approval: five interface options</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font:16px/1.5 system-ui,sans-serif;color:#1d2224;background:#fff}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+.intro{padding-top:40px;padding-bottom:28px}
+.intro h1{font-size:32px;letter-spacing:-.02em}
+.intro p{max-width:68ch;margin-top:12px;color:#4a5356}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-block:1px solid #d9dedf}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:12px;white-space:nowrap;color:#1d2224;text-decoration:none;font-size:15px}
+nav a:hover{background:#eef1f1}
+a:focus-visible{outline:3px solid #1c5fd4;outline-offset:-3px}
+.head{padding-top:56px;padding-bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px 48px}
+.head h2{font-size:26px;letter-spacing:-.01em}
+.head p{max-width:60ch}
+.head .trade{margin-top:10px;color:#4a5356}
+.stage{padding:40px 0}
+.btn{display:inline-block;padding:10px 18px;font-weight:600;text-align:center}
+.num{font-variant-numeric:tabular-nums}
+
+/* 1. Two phones */
+.o1{background:#dfe9ea;color:#12282d}
+.o1 .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:28px}
+.o1 .bar b{font-size:20px;margin-right:auto}
+.o1 .seg{display:flex;background:#c8d8da;border-radius:8px;padding:3px}
+.o1 .seg span{padding:6px 12px;border-radius:6px}
+.o1 .seg .on{background:#fff;font-weight:600}
+.o1 .link{text-decoration:underline;text-underline-offset:3px}
+.phones{display:flex;flex-wrap:wrap;justify-content:center;gap:32px 56px}
+.phonecol{width:350px;max-width:100%}
+.phonecol h3{font-size:16px;margin-bottom:10px}
+.phone{background:#fff;border:8px solid #12282d;border-radius:36px;min-height:680px;overflow:hidden;display:flex;flex-direction:column}
+.phone .top{padding:16px 18px 12px;border-bottom:1px solid #d5dfe0;font-weight:600}
+.phone .top small{display:block;font-weight:400;color:#4c6166;font-size:13px}
+.phone .body{padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4;flex:1}
+.msg{padding:9px 12px;border-radius:14px;max-width:86%;background:#e9f0f1;align-self:flex-start}
+.msg.me{background:#0d5c63;color:#fff;align-self:flex-end}
+.msg ol{padding-left:18px}
+.card{border:1.5px solid #0d5c63;border-radius:14px;padding:13px}
+.card strong.big{display:block;font-size:21px;line-height:1.2;margin-bottom:4px}
+.o1 .btn{background:#0d5c63;color:#fff;border-radius:10px}
+.o1 .btn.alt{background:#fff;color:#0d5c63;box-shadow:inset 0 0 0 1.5px #0d5c63}
+.wait{background:#fff0c9;border-radius:10px;padding:10px 12px}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+.muted1{color:#4c6166}
+.done1{border-top:1px solid #d5dfe0;padding-top:10px;display:flex;justify-content:space-between;gap:12px}
+
+/* 2. Paste and reply */
+.o2{background:#ffd84a;color:#191500;font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}
+.o2 .col{max-width:660px;margin:auto;padding:0 24px}
+.o2 h3{font-size:36px;letter-spacing:-.025em;font-weight:700}
+.o2 .paste{background:#fff;padding:18px 20px;margin-top:20px;font-size:19px;border-radius:4px}
+.o2 .btn{background:#191500;color:#fff;border-radius:4px;margin-top:12px}
+.o2 .verdict{margin-top:36px;border-top:3px solid #191500;padding-top:20px}
+.o2 .verdict p{font-size:18px;margin-top:8px;max-width:56ch}
+.o2 .reply{background:#fff6cf;padding:18px 20px;margin-top:22px;border-radius:4px}
+.o2 .reply b{display:block;margin-bottom:6px}
+.o2 .foot{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 24px}
+.o2 .foot span{text-decoration:underline;text-underline-offset:4px}
+
+/* 3. Approval slip */
+.o3{background:#6e8274;color:#1c2433;font-family:"Gill Sans","Gill Sans MT",Calibri,sans-serif}
+.slip{position:relative;max-width:760px;margin:auto;background:#fdfcf7;padding:32px 40px 0;font-size:18px}
+.slip .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:2px solid #1c2433;padding-bottom:12px}
+.slip .t h3{font-size:28px;font-weight:600}
+.slip dl{display:grid;grid-template-columns:150px 1fr}
+.slip dt,.slip dd{padding:11px 0;border-bottom:1px solid #b9bfc9}
+.slip dt{color:#525c70}
+.hand{font-family:"Bradley Hand","Segoe Print",cursive;font-size:20px;color:#1b3f9c;font-weight:600}
+.stamp{position:absolute;right:36px;top:215px;transform:rotate(-8deg);border:4px solid #b3261e;color:#b3261e;padding:8px 16px;font-weight:700;font-size:23px;line-height:1.15;text-align:center;border-radius:6px;background:#fdfcf7}
+.tear{margin:26px -40px 0;border-top:3px dashed #6e8274;padding:22px 40px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.tear .btn{border:2px solid #1c2433}.tear .btn.p{background:#1c2433;color:#fff}
+
+/* 4. Inbox */
+.o4{background:#191b2a;color:#e9e9f2;font-family:"Helvetica Neue",Arial,sans-serif}
+.inbox{display:grid;grid-template-columns:380px 1fr;border:1px solid #3b3e55;min-height:520px}
+.list{border-right:1px solid #3b3e55}
+.list h3{font-size:15px;padding:18px 18px 8px;color:#b9bbd0;font-weight:500}
+.item{padding:13px 18px;border-top:1px solid #2c2f44;display:flex;justify-content:space-between;gap:12px}
+.item small{display:block;color:#b0b2c8;font-size:14px}
+.item.on{background:#ff9e7a;color:#2a0f04}.item.on small{color:#4d2212}
+.detail{padding:28px 32px}
+.detail h3{font-size:26px}
+.detail .sum{font-size:18px;margin:10px 0 24px;max-width:52ch}
+.log{list-style:none;padding:0;border-top:1px solid #3b3e55}
+.log li{display:grid;grid-template-columns:64px 1fr;padding:10px 0;border-bottom:1px solid #2c2f44}
+.log time{color:#b0b2c8}
+.o4 .btn{border-radius:3px;background:#ff9e7a;color:#2a0f04;margin:22px 8px 0 0}
+.o4 .btn.alt{background:none;color:#e9e9f2;box-shadow:inset 0 0 0 1px #8386a3}
+
+/* 5. Rule sheet */
+.o5{background:#eef0fb;color:#1a1c4b;font-family:Verdana,Geneva,sans-serif;font-size:15px}
+.o5 .in{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.o5 .in div:first-child{flex:1 1 320px;background:#fff;border:2px solid #1a1c4b;padding:12px 16px}
+.o5 .btn{background:#3230c8;color:#fff}
+.scroll{overflow-x:auto}
+.o5 table{width:100%;min-width:760px;border-collapse:collapse;background:#fff}
+.o5 th{text-align:left;font-weight:600;padding:12px 14px;border-bottom:2px solid #1a1c4b}
+.o5 td{padding:13px 14px;border-bottom:1px solid #c9cce8;vertical-align:top}
+.o5 .hit td{background:#3230c8;color:#fff}
+.o5 .hit .ed{border-color:#fff}
+.o5 .ed{border-bottom:1.5px dashed #6b6ea8}
+.o5 .out{padding:18px 14px 20px!important;font-size:17px}
+.o5 .lim{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 32px}
+
+@media(max-width:760px){
+ .head{grid-template-columns:1fr}
+ .inbox{grid-template-columns:1fr}.list{border-right:0}.detail{padding:24px 18px}
+ .slip{padding:24px 20px 0}.slip dl{grid-template-columns:100px 1fr}
+ .stamp{position:static;display:inline-block;margin-top:18px}
+ .tear{margin-inline:-20px;padding-inline:20px}
+ .o2 h3{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap intro">
+  <h1>Standing Approval: five interface options</h1>
+  <p>Early sketches, made before the screens were coded. The demo combines options 1, 4 and 5. Every option shows the same incident. On Tuesday at 21:40 a tenant reports a drip under the kitchen sink. The rules approve up to ₪500, then the plumber quotes ₪640. These are still pictures: buttons do nothing, and names and prices are samples.</p>
+</header>
+<nav aria-label="Options"><div class="wrap">
+  <a href="#o1">1. Two phones (chosen first)</a><a href="#o2">2. Paste and reply</a><a href="#o3">3. Approval slip</a><a href="#o4">4. Landlord inbox</a><a href="#o5">5. Rule sheet</a>
+</div></nav>
+
+<main>
+<section id="o1">
+  <div class="wrap head">
+    <h2>1. Two phones (chosen first)</h2>
+    <div><p>Tenant and landlord side by side, with a time switch and Start over. You see the tenant get an answer while the landlord sees only what needs them.</p>
+    <p class="trade">Shows the whole story best. The reviewer has to play both people.</p></div>
+  </div>
+  <div class="stage o1"><div class="wrap">
+    <div class="bar"><b>Standing Approval</b>
+      <div class="seg"><span>Daytime</span><span class="on">Tue 21:40</span></div>
+      <span class="link">My rules</span><span class="link">Start over</span></div>
+    <div class="phones">
+      <div class="phonecol"><h3>Tenant’s phone</h3><div class="phone">
+        <div class="top">Report a repair<small>Answers follow your landlord’s rules</small></div>
+        <div class="body">
+          <div class="msg me">Water is dripping under the kitchen sink.</div>
+          <div class="msg">Three quick questions. “Not sure” is fine.<ol><li>Is the water spreading?</li><li>Can you close the valve under the sink?</li><li>Has this happened before?</li></ol></div>
+          <div class="msg me">Not spreading, valve closed, first time.</div>
+          <div class="card"><strong class="big">Approved up to ₪500</strong>Call Yossi, plumber. It can wait, so book him for tomorrow from 08:00.
+            <div class="row"><span class="btn">Call Yossi</span><span class="btn alt">Enter price</span></div></div>
+          <div class="msg me">He wants ₪640.</div>
+          <div class="wait">₪640 is over the limit. Please wait: your landlord has been asked.</div>
+        </div></div></div>
+      <div class="phonecol"><h3>Landlord’s phone</h3><div class="phone">
+        <div class="top">1 repair needs you<small>Herzl St apartment</small></div>
+        <div class="body">
+          <div class="card"><strong class="big">Yossi quotes ₪640</strong>Leak under the kitchen sink. That is ₪140 over your ₪500 limit.
+            <div class="row"><span class="btn">Approve</span><span class="btn alt">Decline</span></div></div>
+          <p><b>Why it is yours to pay</b><br>Contract: “The landlord repairs pipes and fixed plumbing.”</p>
+          <p class="muted1">Not urgent. The valve is closed and nothing is spreading.</p>
+          <p style="margin-top:14px"><b>Handled without you</b></p>
+          <div class="done1"><span>Bathroom light bulb<br><span class="muted1">Tenant’s job by contract</span></span><b>₪0</b></div>
+          <div class="done1"><span>Dripping washing machine tap<br><span class="muted1">Receipt in, not reimbursed yet</span></span><b>₪250</b></div>
+        </div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section id="o2">
+  <div class="wrap head">
+    <h2>2. Paste and reply</h2>
+    <div><p>For the landlord alone. Paste what the tenant wrote, get one decision and a reply ready to send back on WhatsApp.</p>
+    <p class="trade">The simplest to understand, and the closest to how reviewers will test it. The landlord still has to be awake to paste, which weakens the “nobody has to wait” idea.</p></div>
+  </div>
+  <div class="stage o2"><div class="col">
+    <h3>What did your tenant write?</h3>
+    <div class="paste">Water is dripping under the kitchen sink.</div>
+    <span class="btn">Decide</span>
+    <div class="verdict">
+      <h3>Send Yossi tomorrow. Pay up to ₪500.</h3>
+      <p>Pipes are your job by contract. It isn’t urgent once the valve is closed, so skip the evening price.</p>
+      <div class="reply"><b>Reply to your tenant</b>Thanks for telling me. Please close the valve under the sink and put a bowl there. If water keeps spreading, write to me right away. Otherwise call Yossi tomorrow from 08:00. Up to ₪500 is approved; if he asks for more, check with me first.</div>
+      <span class="btn">Copy reply</span>
+      <div class="foot"><span>He quoted ₪640</span><span>Change my rules</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section id="o3">
+  <div class="wrap head">
+    <h2>3. Approval slip</h2>
+    <div><p>Each repair is one paper slip that fills in from top to bottom: report, reason, limit, quote, receipt. Both sides look at the same slip.</p>
+    <p class="trade">Memorable, and it leaves a clear record of who approved what. A long form suits a phone less well, and the questions to the tenant need their own step.</p></div>
+  </div>
+  <div class="stage o3"><div class="wrap"><div class="slip">
+    <div class="t"><h3>Repair approval</h3><span class="num">Tuesday, 21:40</span></div>
+    <dl>
+      <dt>Reported</dt><dd class="hand">Water is dripping under the kitchen sink.</dd>
+      <dt>Checked</dt><dd>Not spreading, valve closed, first time</dd>
+      <dt>Who pays</dt><dd>Landlord, for pipes</dd>
+      <dt>Send</dt><dd>Yossi, plumber</dd>
+      <dt>When</dt><dd>Tomorrow from 08:00</dd>
+      <dt>Quote</dt><dd class="num"><b>₪640</b></dd>
+      <dt>Receipt</dt><dd>Not added yet</dd>
+    </dl>
+    <div class="stamp">APPROVED<br>up to ₪500</div>
+    <div class="tear"><div><b>Landlord: approve the extra ₪140?</b><br>The quote is over the limit.</div><div><span class="btn p">Sign for ₪640</span> <span class="btn">Decline</span></div></div>
+  </div></div></div>
+</section>
+
+<section id="o4">
+  <div class="wrap head">
+    <h2>4. Landlord inbox</h2>
+    <div><p>All repairs across the landlord’s apartments, split into what needs them and what the rules already handled.</p>
+    <p class="trade">Best for daily use with several repairs open. With 1–3 apartments it will often be nearly empty, and a new visitor needs sample cases before it makes sense.</p></div>
+  </div>
+  <div class="stage o4"><div class="wrap"><div class="inbox">
+    <div class="list">
+      <h3>Needs you</h3>
+      <div class="item on"><span><b>Kitchen sink leak</b><small>Herzl St, quote over your limit</small></span><b>₪640</b></div>
+      <h3>Handled by your rules</h3>
+      <div class="item"><span>Washing machine tap<small>Herzl St, receipt in</small></span><span>₪250</span></div>
+      <div class="item"><span>Intercom<small>Bialik St, building committee</small></span><span>₪0</span></div>
+      <div class="item"><span>Bathroom light bulb<small>Bialik St, tenant’s job</small></span><span>₪0</span></div>
+    </div>
+    <div class="detail">
+      <h3>Yossi quotes ₪640 for the sink</h3>
+      <p class="sum">₪140 over your limit. The tenant is waiting for your answer.</p>
+      <ol class="log num">
+        <li><time>21:40</time><span>Tenant reported a drip under the kitchen sink</span></li>
+        <li><time>21:41</time><span>Not spreading, valve closed, first time</span></li>
+        <li><time>21:41</time><span>Approved up to ₪500, Yossi, tomorrow from 08:00</span></li>
+        <li><time>21:52</time><span>Tenant entered a quote of ₪640</span></li>
+      </ol>
+      <span class="btn">Approve ₪640</span><span class="btn alt">Decline</span>
+    </div>
+  </div></div></div>
+</section>
+
+<section id="o5">
+  <div class="wrap head">
+    <h2>5. Rule sheet</h2>
+    <div><p>The landlord’s rules are the screen. Type an incident and the rule that decides it lights up, with the answer underneath. Change a cell and the answer changes.</p>
+    <p class="trade">Makes the fixed rules obvious and easy to trust. It reads like settings, so it does the least for a tenant with water on the floor.</p></div>
+  </div>
+  <div class="stage o5"><div class="wrap">
+    <div class="in"><div>Water is dripping under the kitchen sink.</div><span class="btn">Test my rules</span></div>
+    <div class="scroll"><table class="num">
+      <thead><tr><th>When this breaks</th><th>Who pays</th><th>Who to call</th><th>Limit</th><th>If urgent</th></tr></thead>
+      <tbody>
+        <tr class="hit"><td><b>Pipes and plumbing</b></td><td><span class="ed">Landlord</span></td><td><span class="ed">Yossi</span></td><td><span class="ed">₪500</span></td><td><span class="ed">₪1,500</span></td></tr>
+        <tr class="hit"><td colspan="5" class="out"><b>Approved up to ₪500.</b> Book Yossi for tomorrow from 08:00. His ₪640 quote needs your OK.</td></tr>
+        <tr><td>Electricity</td><td><span class="ed">Landlord</span></td><td><span class="ed">Dana</span></td><td><span class="ed">₪500</span></td><td><span class="ed">₪1,500</span></td></tr>
+        <tr><td>Light bulbs</td><td><span class="ed">Tenant</span></td><td>Tenant arranges</td><td>None</td><td>None</td></tr>
+        <tr><td>Lost keys</td><td><span class="ed">Tenant</span></td><td>Tenant arranges</td><td>None</td><td>None</td></tr>
+        <tr><td>Shared building systems</td><td>Building</td><td>Building committee</td><td>None</td><td>None</td></tr>
+        <tr><td>Same fault again</td><td>You decide</td><td>Asks you first</td><td>None</td><td><span class="ed">₪1,500</span></td></tr>
+      </tbody></table></div>
+    <div class="lim"><span>Working hours: <span class="ed">Sun–Thu, 08:00–20:00</span></span><span>Dashed values can be edited</span></div>
+  </div></div>
+</section>
+</main>
+</body>
+</html>
