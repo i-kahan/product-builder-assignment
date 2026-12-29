@@ -42,9 +42,14 @@ until he has chosen a direction.
    - Your pick and why, then at most 3 questions that only he can answer.
 2. **Then discuss.** Build on his ideas and combine them with yours. Say plainly when an idea is
    weak, does not fit the time or misses a requirement, and offer a smaller version of it.
-   Keep replies short. If he has not given his own view yet, ask for it.
-3. **By minute 9**, restate the agreed direction in two sentences and write the plan. If it is
-   still open, recommend one direction and ask him to decide.
+   Keep replies short, and end each with 1-2 questions. If he has not given his own view yet,
+   ask for it. Question what users say they want: look for the need behind it, and for any
+   work the product would add for them.
+3. **Make it concrete** before closing: the screens and who uses each, the core logic, where AI
+   helps and where fixed rules decide, the 20-second demo, and what is cut. Check that every
+   input the product relies on would really be available.
+4. **By minute 9**, restate the direction in two sentences and ask him to lock it in, then write
+   the plan. If it is still open, recommend one direction and ask him to decide.
 
 ## 2. Autonomy
 
