@@ -1,0 +1,13 @@
+*.md
+*.pdf
+.env*
+.assignment_clock
+.claude
+.idea
+.venv
+docs
+scripts
+standards
+templates
+tests
+pyproject.toml

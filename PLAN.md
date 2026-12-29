@@ -1,0 +1,74 @@
+# Plan: Standing Approval
+
+## Brief
+**One line:** the landlord sets the rules once; when something breaks, the tenant gets an answer
+in a minute, and the landlord is only interrupted when the rules say so.
+
+- **User and problem:** a landlord with 1-3 apartments. In the log, ₪6,950 of ₪11,030 (63%) went
+  on incidents where nobody decided in time (1, 5, 7, 13, 15).
+- **Core flow that proves it:** rules set -> tenant reports -> bot understands and asks what is
+  missing -> rules decide -> tenant gets an approval with a price limit -> receipt -> reimbursed.
+- **Why this direction:** a summary of the tenant's message still waits for the landlord. A rule
+  agreed in advance does not. The price limit also removes the need for price data.
+- **Ilan's ideas:** contract decides who pays; a trusted person per repair type (can be the
+  landlord); price caps; separate urgent and after-hours rule; approval above the cap; receipt and
+  reimbursement; one contract shared by all apartments, so setup happens once.
+- **Deliverable:** public Vercel link, three lines, full AI chat history, in one email reply.
+
+## How it works
+**1. Setup (preloaded in the demo).** The contract is assumed to be already submitted. The landlord
+can open "My rules" to see each clause and change who pays, who to call, caps and working hours.
+
+**2. Report (tenant, or landlord pasting the tenant's message).** AI identifies the repair type,
+urgency and what is missing, and asks at most 3 questions, all at once. Dangerous cases show
+safety steps first, before any question.
+
+**3. Decision (fixed rules in code, never the AI). First match wins:**
+| Case | Result |
+|---|---|
+| Urgent (danger, spreading water, no power, cannot lock the door) | Approved now, at any hour, up to the urgent cap. Trusted person first; if no answer, any licensed technician |
+| Shared building system | Contact the building committee; nothing to pay |
+| Contract says tenant | Tenant arranges and pays; the clause is shown |
+| Contract silent, or a repeat of the same fault | Landlord decides |
+| Landlord's responsibility | Approved: call the trusted person, or find a technician, up to the cap. After hours: book for working hours, to avoid weekend prices |
+
+**4. Over the cap.** Tenant enters the quote; the landlord approves or declines. Silence never
+approves money above a cap.
+
+**5. Close.** Tenant enters the final price and attaches the receipt; the landlord marks it
+reimbursed. The app does not move money.
+
+## Requirements
+| # | Requirement | Priority | Done when | Status |
+|---|---|---|---|---|
+| 1 | "A link we can open without creating an account" | P0 | Opens in a logged-out browser | todo |
+| 2 | "useful to the landlord in each of these 3 incidents" | P0 | 8 unseen incidents give a sensible decision | todo |
+| 3 | "clear and simple to use" | P0 | First decision without any setup, using the sample rules | todo |
+| 4 | Preloaded contract clauses; editable rules | P0 | Changing who pays or a cap changes the next decision | todo |
+| 5 | Rules: contact, cap, urgent cap, hours | P0 | Unit tests on every row of the table | todo |
+| 6 | Report, questions, decision | P0 | Runs end to end on the live link | todo |
+| 7 | Quote over cap -> landlord approval | P0 | Over-cap quote is blocked until approved | todo |
+| 8 | Receipt and mark reimbursed | P0 | Case closes with the total | todo |
+| 9 | Two phones side by side, with a time switch and Start over | P0 | Core flow can be run from one page | todo |
+| 10 | "Not sure" is a valid answer to every question | P0 | A one-line incident still reaches a decision | todo |
+
+**Not building:** contract reading (next step), tenant link on another phone (next step), real WhatsApp bot, technician search or booking, payments, accounts, price
+benchmarks, reminders.
+
+## Approach
+Static page plus one Vercel function that calls Claude. The model understands the message and
+writes the chat; `rules.js` decides approvals and amounts, and has tests. Data stays in the browser.
+
+## Steps
+| Step | Finish by minute | Status |
+|---|---|---|
+| 1. Slice, deployed: report -> questions -> decision, sample rules | 27 | todo |
+| 2. Rule editing, quote approval, receipt | 36 | todo |
+| 4. Review, fixes, README, three lines | 56 | todo |
+
+First cut if late: the receipt image (keep the amount).
+
+## Assumptions
+- The landlord has at least one person they trust; if not, the tenant finds one within the cap.
+- Sample caps, editable: ₪500 per repair, ₪1,500 urgent. Working hours 08:00-20:00, Sun-Thu.
+- English interface; the tenant may write in Hebrew or English and is answered in that language.

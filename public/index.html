@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standing Approval: repairs that don't wait for you</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Standing Approval</h1>
+    <p>You set the repair rules once. Your tenant gets an answer in a minute, and you only step in when the rules say so.</p>
+  </div>
+  <div class="controls">
+    <label>Pretend it is
+      <select id="clock">
+        <option value="now">Right now</option>
+        <option value="2,11">Tuesday 11:00</option>
+        <option value="2,23">Tuesday 23:10</option>
+        <option value="6,12">Saturday 12:00</option>
+      </select>
+    </label>
+    <button id="reset" class="secondary">New incident</button>
+  </div>
+</header>
+<p class="demo-note"><strong>Demo:</strong> play both sides. The AI chat and the rules are real. Dana, Noa, the contract and the contacts are samples, and nothing is sent or paid.</p>
+<main>
+  <section class="phone" aria-label="Tenant's phone">
+    <div class="bar tenant-bar"><strong>Tenant's phone</strong><span>Noa · chat with the repairs assistant</span></div>
+    <div id="tenant-feed" class="feed" aria-live="polite"></div>
+    <div id="tenant-action"></div>
+    <form id="tenant-form" class="composer">
+      <input id="tenant-input" dir="auto" maxlength="800" autocomplete="off" placeholder="What broke? Hebrew or English" aria-label="Message as the tenant">
+      <button>Send</button>
+    </form>
+  </section>
+  <section class="phone" aria-label="Landlord's phone">
+    <div class="bar landlord-bar"><strong>Landlord's phone</strong><span>Dana · 2 apartments</span>
+      <button id="open-rules">My rules</button></div>
+    <div id="landlord-feed" class="feed" aria-live="polite"></div>
+    <form id="paste-form" class="composer">
+      <input id="paste-input" dir="auto" maxlength="800" autocomplete="off" placeholder="Tenant texted you? Paste it here" aria-label="Paste a tenant message as the landlord">
+      <button>Handle it</button>
+    </form>
+  </section>
+</main>
+<dialog id="rules">
+  <form method="dialog" id="rules-form">
+    <h2>My rules</h2>
+    <p>One contract for all your apartments. Sample data: change anything and the next decision follows it.</p>
+    <h3>Spending without asking me</h3>
+    <div class="grid">
+      <label>Normal repair, up to ₪<input type="number" min="1" name="cap" required></label>
+      <label>Urgent repair, any hour, up to ₪<input type="number" min="1" name="urgentCap" required></label>
+      <label>Working day starts (hour)<input type="number" min="0" max="23" name="start" required></label>
+      <label>Working day ends (hour)<input type="number" min="1" max="24" name="end" required></label>
+    </div>
+    <h3>Who to call</h3>
+    <div id="contacts"></div>
+    <h3>Who pays, by the contract</h3>
+    <div id="clauses"></div>
+    <div class="dialog-actions">
+      <button type="button" id="restore" class="secondary">Restore sample</button>
+      <button type="button" id="cancel" class="secondary">Cancel</button>
+      <button value="save">Save rules</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
