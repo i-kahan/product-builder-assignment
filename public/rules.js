@@ -1,10 +1,6 @@
 // Decides what happens with a repair. The model never decides approvals or amounts; this file does.
 
-export const CATEGORIES = [
-  'plumbing', 'boiler', 'electricity', 'ac', 'appliance', 'lock', 'walls', 'general',
-];
-
-export const ISRAEL_TZ = 'Asia/Jerusalem';
+const ISRAEL_TZ = 'Asia/Jerusalem';
 
 /** True outside the landlord's working hours. Friday and Saturday are not working days. */
 export function isAfterHours(day, hour, hours) {

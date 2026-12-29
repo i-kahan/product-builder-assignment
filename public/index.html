@@ -22,6 +22,7 @@
         <option value="6,12">Saturday 12:00</option>
       </select>
     </label>
+    <button id="open-key" class="secondary">AI key</button>
     <button id="reset" class="secondary">New incident</button>
   </div>
 </header>
@@ -65,6 +66,19 @@
       <button type="button" id="restore" class="secondary">Restore sample</button>
       <button type="button" id="cancel" class="secondary">Cancel</button>
       <button value="save">Save rules</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="key">
+  <form method="dialog" id="key-form">
+    <h2>AI key</h2>
+    <p>The demo comes with a key that has a small budget and expires. If it stops working, use your own Anthropic API key.</p>
+    <label>Anthropic API key
+      <input id="key-input" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    <p class="muted">It is kept in this browser tab only and sent through our server to Anthropic with each message. We do not store it. Leave it empty to use the demo key.</p>
+    <div class="dialog-actions">
+      <button type="button" id="key-cancel" class="secondary">Cancel</button>
+      <button>Save key</button>
     </div>
   </form>
 </dialog>

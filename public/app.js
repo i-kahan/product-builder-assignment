@@ -3,7 +3,8 @@ import { SAMPLE_HISTORY, SAMPLE_RULES } from './sample.js';
 
 const LANDLORD = 'Dana';
 const TENANT = 'Noa';
-const RULES_KEY = 'standing-approval-rules';
+const RULES_KEY = 'standing-approval-rules-v2';
+const VISITOR_KEY = 'standing-approval-ai-key';
 const EXAMPLES = [
   "There's a leak.",
   'The boiler is leaking a little.',
@@ -51,13 +52,14 @@ function landlordCard(kind, title, ...children) {
 const para = (text, className = '') => (text ? el('p', { textContent: text, className, dir: 'auto' }) : null);
 
 async function ask(task, input) {
+  const visitorKey = sessionStorage.getItem(VISITOR_KEY);
   const response = await fetch('/api/chat', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(visitorKey && { 'x-visitor-key': visitorKey }) },
     body: JSON.stringify({ task, input }),
   });
   const body = await response.json();
-  if (!response.ok) throw new Error(body.error);
+  if (!response.ok) throw Object.assign(new Error(body.error), { needsKey: body.needsKey });
   return body;
 }
 
@@ -115,13 +117,20 @@ async function understand() {
   } catch (error) {
     if (current !== state) return;
     console.error(error);
-    showFailure();
+    showFailure(error);
   } finally {
     if (current === state) setBusy(false);
   }
 }
 
-function showFailure() {
+function showFailure(error) {
+  if (error.needsKey) {
+    show('tenant-feed', el('div', { className: 'bubble error' },
+      `${error.message} Add your own Anthropic key to continue. `,
+      button('Add key', openKey), ' ',
+      button('Try again', (event) => { event.target.parentElement.remove(); understand(); })));
+    return;
+  }
   const last = state.conversation.findLast((m) => m.from === 'tenant').text;
   show('tenant-feed', el('div', { className: 'bubble error' },
     'The assistant is not available right now. If anyone is in danger, call 100, 101 or 102. ',
@@ -407,6 +416,11 @@ function saveRules() {
   localStorage.setItem(RULES_KEY, JSON.stringify(rules));
 }
 
+function openKey() {
+  $('key-input').value = sessionStorage.getItem(VISITOR_KEY) ?? '';
+  $('key').showModal();
+}
+
 for (const [formId, inputId] of [['tenant-form', 'tenant-input'], ['paste-form', 'paste-input']]) {
   $(formId).onsubmit = (event) => {
     event.preventDefault();
@@ -419,6 +433,13 @@ for (const [formId, inputId] of [['tenant-form', 'tenant-input'], ['paste-form',
 // The feed shrinks when a form opens under it. Keep the latest message in view.
 new ResizeObserver(() => { $('tenant-feed').scrollTop = $('tenant-feed').scrollHeight; }).observe($('tenant-feed'));
 $('reset').onclick = start;
+$('open-key').onclick = openKey;
+$('key-cancel').onclick = () => $('key').close();
+$('key-form').onsubmit = () => {
+  const key = $('key-input').value.trim();
+  if (key) sessionStorage.setItem(VISITOR_KEY, key);
+  else sessionStorage.removeItem(VISITOR_KEY);
+};
 $('open-rules').onclick = () => openRules(rules);
 $('cancel').onclick = () => $('rules').close();
 $('restore').onclick = () => openRules(SAMPLE_RULES);

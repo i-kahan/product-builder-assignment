@@ -21,6 +21,8 @@ export const SAMPLE_RULES = {
     appliance: { label: 'Appliances', name: 'Moshe appliances', phone: '050-555-0104', self: false },
     lock: { label: 'Locks and doors', name: 'Shlomi the locksmith', phone: '050-555-0105', self: false },
     walls: { label: 'Walls, damp, windows', name: 'Avi the handyman', phone: '050-555-0106', self: false },
+    gas: { label: 'Gas', name: 'Gal, licensed gas technician', phone: '050-555-0107', self: false },
+    pests: { label: 'Pest control', name: 'Clean-Home Tal', phone: '050-555-0108', self: false },
     general: { label: 'Anything else', name: 'Avi the handyman', phone: '050-555-0106', self: false },
   },
 };
