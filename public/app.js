@@ -173,7 +173,7 @@ async function handleReport(report) {
     say(report.reply);
     showQuestions(questions);
     landlordCard('', 'New report, details being collected', para(report.english_summary),
-      para('The assistant is asking your tenant what is missing. Nothing for you to do.', 'muted'));
+      para('The assistant is asking your tenant what is missing. Nothing for you to do. (Demo: answer on the tenant\'s phone.)', 'muted'));
     return;
   }
   const decision = decide({
