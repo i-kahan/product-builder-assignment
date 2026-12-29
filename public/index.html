@@ -23,11 +23,16 @@
       </select>
     </label>
     <button id="open-key" class="secondary">AI key</button>
-    <button id="reset" class="secondary">New incident</button>
+    <button id="reset" class="secondary">Start over</button>
   </div>
 </header>
 <p class="demo-note"><strong>Demo:</strong> play both sides. The AI chat and the rules are real. Dana, Noa, the contract and the contacts are samples, and nothing is sent or paid.</p>
-<main>
+<nav aria-label="Demo views">
+  <button data-view="phones" aria-current="true">Two phones</button>
+  <button data-view="inbox">All repairs <span id="needs-you"></span></button>
+  <button data-view="rules">My rules</button>
+</nav>
+<main id="phones" class="view">
   <section class="phone" aria-label="Tenant's phone">
     <div class="bar tenant-bar"><strong>Tenant's phone</strong><span>Noa · chat with the repairs assistant</span></div>
     <div id="tenant-feed" class="feed" aria-live="polite"></div>
@@ -47,28 +52,43 @@
     </form>
   </section>
 </main>
-<dialog id="rules">
-  <form method="dialog" id="rules-form">
-    <h2>My rules</h2>
-    <p>One contract for all your apartments. Sample data: change anything and the next decision follows it.</p>
+<section id="inbox" class="view panel" hidden>
+  <div class="panel-head">
+    <div><h2>All repairs</h2>
+      <p>What needs you, and what your rules already handled. Sample repairs: edit anything. Start over keeps them.</p></div>
+    <button id="restore-cases" class="secondary">Restore sample</button>
+  </div>
+  <div class="inbox">
+    <div id="case-list"></div>
+    <div id="case-detail"></div>
+  </div>
+</section>
+<section id="rules" class="view panel" hidden>
+  <div class="panel-head">
+    <div><h2>My rules</h2>
+      <p>One contract for all your apartments. Sample data: change anything and the next decision follows it. Start over keeps your changes.</p></div>
+    <button id="restore" class="secondary">Restore sample</button>
+  </div>
+  <form id="test-form" class="composer">
+    <input id="test-input" dir="auto" maxlength="800" autocomplete="off" required value="Water is dripping under the kitchen sink." aria-label="A repair to test your rules with">
+    <button>Test my rules</button>
+  </form>
+  <div id="match" role="status"></div>
+  <form id="rules-form">
     <h3>Spending without asking me</h3>
     <div class="grid">
-      <label>Normal repair, up to ₪<input type="number" min="1" name="cap" required></label>
-      <label>Urgent repair, any hour, up to ₪<input type="number" min="1" name="urgentCap" required></label>
+      <label data-rule="cap">Normal repair, up to ₪<input type="number" min="1" name="cap" required></label>
+      <label data-rule="urgentCap">Urgent repair, any hour, up to ₪<input type="number" min="1" name="urgentCap" required></label>
       <label>Working day starts (hour)<input type="number" min="0" max="23" name="start" required></label>
       <label>Working day ends (hour)<input type="number" min="1" max="24" name="end" required></label>
     </div>
-    <h3>Who to call</h3>
-    <div id="contacts"></div>
     <h3>Who pays, by the contract</h3>
     <div id="clauses"></div>
-    <div class="dialog-actions">
-      <button type="button" id="restore" class="secondary">Restore sample</button>
-      <button type="button" id="cancel" class="secondary">Cancel</button>
-      <button value="save">Save rules</button>
-    </div>
+    <h3>Who to call</h3>
+    <div id="contacts"></div>
+    <p id="saved" class="muted" role="status"></p>
   </form>
-</dialog>
+</section>
 <dialog id="key">
   <form method="dialog" id="key-form">
     <h2>AI key</h2>

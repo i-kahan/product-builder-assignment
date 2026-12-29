@@ -1,3 +1,5 @@
+import { historyLines } from './cases.js';
+
 // Sample landlord for the demo. Invented people and phone numbers.
 export const SAMPLE_RULES = {
   cap: 500,
@@ -27,8 +29,16 @@ export const SAMPLE_RULES = {
   },
 };
 
-export const SAMPLE_HISTORY = [
-  'March: boiler leak, patched by the plumber, ₪400',
-  'September: boiler leak, patched again by the plumber, ₪400',
-  'May: shower drain blocked, hair removed, ₪300',
+/** The apartment of the tenant on the phone. */
+export const TENANT_APARTMENT = 'Herzl 12';
+
+export const SAMPLE_CASES = [
+  { id: 'oven', when: 'This week', apartment: 'Bialik 5', title: 'Oven turns on but does not heat', outcome: 'The technician\'s quote is over your limit', cost: 720, status: 'ask', question: 'quote' },
+  { id: 'toilet', when: 'This week', apartment: 'Bialik 5', title: 'Toilet keeps running', outcome: 'Fixed within your limit, receipt received', cost: 350, status: 'ask', question: 'receipt' },
+  { id: 'intercom', when: 'This week', apartment: 'Bialik 5', title: 'Intercom does not work', outcome: 'Sent to the building committee', cost: 0, status: 'open', question: null },
+  { id: 'boiler-2', when: 'September', apartment: TENANT_APARTMENT, title: 'Boiler leak', outcome: 'patched again by the plumber', cost: 400, status: 'done', question: null },
+  { id: 'drain', when: 'May', apartment: TENANT_APARTMENT, title: 'Shower drain blocked', outcome: 'hair removed', cost: 300, status: 'done', question: null },
+  { id: 'boiler-1', when: 'March', apartment: TENANT_APARTMENT, title: 'Boiler leak', outcome: 'patched by the plumber', cost: 400, status: 'done', question: null },
 ];
+
+export const SAMPLE_HISTORY = historyLines(SAMPLE_CASES, TENANT_APARTMENT);

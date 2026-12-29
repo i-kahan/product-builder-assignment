@@ -1,9 +1,12 @@
+import { ANSWERS, STATUS_LABELS, answerCase, historyLines } from './cases.js';
 import { checkPrice, decide, israelTime } from './rules.js';
-import { SAMPLE_HISTORY, SAMPLE_RULES } from './sample.js';
+import { SAMPLE_CASES, SAMPLE_RULES, TENANT_APARTMENT } from './sample.js';
 
 const LANDLORD = 'Dana';
 const TENANT = 'Noa';
 const RULES_KEY = 'standing-approval-rules-v2';
+const CASES_KEY = 'standing-approval-cases-v1';
+const LIVE = 'live';
 const VISITOR_KEY = 'standing-approval-ai-key';
 const EXAMPLES = [
   "There's a leak.",
@@ -14,14 +17,17 @@ const EXAMPLES = [
 const $ = (id) => document.getElementById(id);
 const money = (amount) => `₪${amount.toLocaleString('en-US')}`;
 
-let rules = loadRules();
+let rules = loadSaved(RULES_KEY, SAMPLE_RULES);
+let cases = loadSaved(CASES_KEY, SAMPLE_CASES);
+let selectedCase = cases[0].id;
+let matchedReport = null;
 let state;
 
-function loadRules() {
+function loadSaved(key, sample) {
   try {
-    return JSON.parse(localStorage.getItem(RULES_KEY)) ?? structuredClone(SAMPLE_RULES);
+    return JSON.parse(localStorage.getItem(key)) ?? structuredClone(sample);
   } catch {
-    return structuredClone(SAMPLE_RULES);
+    return structuredClone(sample);
   }
 }
 
@@ -45,7 +51,15 @@ function say(text, from = 'bot') {
   return show('tenant-feed', el('div', { className: `bubble ${from}`, dir: 'auto', textContent: text }));
 }
 
+/** Mirrors the case on the phones in the list of all repairs. */
+function track(note, status = 'open') {
+  state.status = status;
+  state.log.push(note);
+  renderInbox();
+}
+
 function landlordCard(kind, title, ...children) {
+  track(title, kind === 'ask' ? 'ask' : 'open');
   return show('landlord-feed', el('article', { className: `card ${kind}` }, el('h3', { textContent: title }), ...children));
 }
 
@@ -108,7 +122,7 @@ async function understand() {
     const report = await ask('understand', {
       conversation: current.conversation.slice(-20),
       clauses: rules.clauses,
-      history: SAMPLE_HISTORY,
+      history: historyLines(cases, TENANT_APARTMENT),
       questions_already_asked: current.asked,
       already_decided: current.decision?.type ?? null,
     });
@@ -141,6 +155,14 @@ function showFailure(error) {
   }
 }
 
+const decideReport = (report) => decide({
+  category: report.category,
+  urgent: report.urgent,
+  source: report.source,
+  clauseId: report.clause_id,
+  repeat: report.repeat,
+}, rules, currentTime());
+
 async function handleReport(report) {
   showSafety(report.safety_steps);
   if (!report.is_repair && !state.decision) {
@@ -156,13 +178,7 @@ async function handleReport(report) {
       para('The assistant is asking your tenant what is missing. Nothing for you to do.', 'muted'));
     return;
   }
-  const decision = decide({
-    category: report.category,
-    urgent: report.urgent,
-    source: report.source,
-    clauseId: report.clause_id,
-    repeat: report.repeat,
-  }, rules, currentTime());
+  const decision = decideReport(report);
 
   const alreadyUrgent = state.decision?.type === 'urgent';
   const becameUrgent = report.urgent && decision.type === 'urgent' && !alreadyUrgent;
@@ -174,6 +190,8 @@ async function handleReport(report) {
   }
   state.decision = decision;
   state.report = report;
+  matchedReport = report;
+  renderMatch();
   await announce();
 }
 
@@ -285,6 +303,7 @@ function approveControls(label) {
     const limit = Number(amount.value);
     if (current !== state || checkPrice(limit, Infinity) === 'invalid') return;
     box.replaceChildren(`You approved up to ${money(limit)}.`);
+    track(`You approved up to ${money(limit)}`);
     state.limit = limit;
     const { contact } = state.decision;
     const who = contact.self ? 'Please find a technician' : `Call ${contactLine(contact)}. If they can't come, find another technician`;
@@ -297,6 +316,7 @@ function approveControls(label) {
     box.append(button("Don't approve", async () => {
       if (current !== state) return;
       box.replaceChildren('You did not approve it. Please contact your tenant.');
+      track('You did not approve it');
       await tell(`${LANDLORD} did not approve a technician for now and will contact you directly.`);
     }, 'secondary'));
   }
@@ -329,6 +349,7 @@ async function handleQuote(price) {
   const answer = async (label, message, limit) => {
     if (current !== state) return;
     box.replaceChildren(label);
+    track(label);
     state.limit = limit;
     await tell(message, [limit]);
     showTenantAction();
@@ -358,6 +379,8 @@ async function handleReceipt(paid, file) {
   const settle = (amount) => async () => {
     if (current !== state) return;
     box.replaceChildren(`Marked as reimbursed: ${money(amount)}. Case closed.`);
+    state.cost = amount;
+    track(`Reimbursed ${money(amount)}`, 'done');
     await tell(`${LANDLORD} marked ${money(amount)} as reimbursed. This case is closed. Thank you for taking care of it.`, [amount]);
   };
   box.append(button(`Mark ${money(paid)} as reimbursed`, settle(paid)));
@@ -369,7 +392,7 @@ async function handleReceipt(paid, file) {
 }
 
 function start() {
-  state = { conversation: [], asked: false, decision: null, report: null, limit: 0, busy: false, closed: false };
+  state = { conversation: [], asked: false, decision: null, report: null, limit: 0, busy: false, closed: false, log: [], status: 'open', cost: 0 };
   $('tenant-action').replaceChildren();
   $('tenant-feed').replaceChildren(
     el('div', { className: 'bubble bot', textContent: `Hi ${TENANT}, something broke? Tell me what happened, in your own words.` }),
@@ -378,42 +401,208 @@ function start() {
   );
   $('landlord-feed').replaceChildren(el('p', { className: 'muted empty',
     textContent: `All quiet. Your rules: ${money(rules.cap)} for a normal repair, ${money(rules.urgentCap)} for an urgent one.` }));
+  if (selectedCase === LIVE) selectedCase = cases[0].id;
   setBusy(false);
+  renderInbox();
 }
 
-function openRules(source) {
+function showView(name) {
+  for (const view of document.querySelectorAll('.view')) view.hidden = view.id !== name;
+  for (const tab of document.querySelectorAll('[data-view]')) {
+    if (tab.dataset.view === name) tab.setAttribute('aria-current', 'true');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
+function liveCase() {
+  if (!state.log.length) return null;
+  return {
+    id: LIVE,
+    apartment: TENANT_APARTMENT,
+    title: state.conversation.find((m) => m.from === 'tenant').text,
+    outcome: state.log.at(-1),
+    cost: state.cost,
+    status: state.status,
+  };
+}
+
+function renderInbox() {
+  renderCaseList();
+  renderCaseDetail();
+}
+
+function renderCaseList() {
+  const all = [liveCase(), ...cases].filter(Boolean);
+  $('needs-you').textContent = all.filter((item) => item.status === 'ask').length || '';
+  $('case-list').replaceChildren(...Object.entries(STATUS_LABELS).flatMap(([status, label]) => {
+    const items = all.filter((item) => item.status === status);
+    return items.length ? [el('h3', { textContent: label }), ...items.map(caseButton)] : [];
+  }));
+}
+
+function caseButton(item) {
+  const node = button('', () => { selectedCase = item.id; renderInbox(); }, 'case');
+  node.append(
+    el('span', {}, el('strong', { textContent: item.title, dir: 'auto' }),
+      el('small', { textContent: `${item.id === LIVE ? 'On the phones now · ' : ''}${item.apartment} · ${item.outcome}` })),
+    el('span', { textContent: money(item.cost) }),
+  );
+  if (item.id === selectedCase) node.setAttribute('aria-current', 'true');
+  return node;
+}
+
+function saveCase(item) {
+  cases = cases.map((other) => (other.id === item.id ? item : other));
+  localStorage.setItem(CASES_KEY, JSON.stringify(cases));
+}
+
+function renderCaseDetail() {
+  if (selectedCase === LIVE) {
+    $('case-detail').replaceChildren(
+      el('h3', { textContent: liveCase().title, dir: 'auto' }),
+      el('ol', {}, ...state.log.map((note) => el('li', { textContent: note }))),
+      button('Open on the phones', () => showView('phones')));
+    return;
+  }
+  const item = cases.find((other) => other.id === selectedCase);
+  const field = (label, control, key, read = (value) => value) => {
+    // "input" and not "change": redrawing the list on blur would swallow a click on it.
+    control.oninput = () => {
+      if (!control.reportValidity()) return;
+      const current = cases.find((other) => other.id === item.id);
+      const change = { [key]: read(control.value) };
+      // A status set by hand settles the open question, so its buttons go away.
+      if (key === 'status') change.question = null;
+      saveCase({ ...current, ...change });
+      if (key === 'status') renderInbox();
+      else renderCaseList();
+    };
+    return el('label', {}, label, control);
+  };
+  const textInput = (value) => el('input', { value, required: true, maxLength: 200, dir: 'auto' });
+  const answers = (ANSWERS[item.question] ?? []).map((answer, index) => button(answer.label, () => {
+    saveCase(answerCase(cases.find((other) => other.id === item.id), answer));
+    renderInbox();
+  }, index ? 'secondary' : ''));
+  $('case-detail').replaceChildren(
+    field('What broke', textInput(item.title), 'title'),
+    field('What happened', textInput(item.outcome), 'outcome'),
+    el('div', { className: 'grid' },
+      field('Apartment', textInput(item.apartment), 'apartment'),
+      field('When', textInput(item.when), 'when'),
+      field('Cost ₪', el('input', { type: 'number', min: '0', step: 'any', required: true, value: item.cost }), 'cost', Number),
+      field('Status', el('select', {}, ...Object.entries(STATUS_LABELS).map(([value, label]) => el('option', {
+        value, textContent: label, selected: item.status === value,
+      }))), 'status')),
+    el('div', { className: 'actions' }, ...answers),
+    item.apartment === TENANT_APARTMENT && item.status === 'done'
+      ? para('The assistant compares new reports from this apartment with this repair, to spot a fault that keeps coming back.', 'muted') : '',
+  );
+}
+
+async function testRules() {
+  const submit = $('test-form').querySelector('button');
+  submit.disabled = true;
+  $('match').replaceChildren('Checking…');
+  try {
+    matchedReport = await ask('understand', {
+      conversation: [{ from: 'tenant', text: $('test-input').value }],
+      clauses: rules.clauses,
+      history: historyLines(cases, TENANT_APARTMENT),
+      questions_already_asked: true,
+      already_decided: null,
+    });
+    renderMatch();
+  } catch (error) {
+    console.error(error);
+    $('match').replaceChildren(error.needsKey ? `${error.message} Add your own with "AI key" above.` : 'The assistant is not available right now. Please try again.');
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+function outcomeTitle(decision) {
+  if (decision.type === 'committee') return 'Building committee handles it, ₪0 for you';
+  if (decision.type === 'tenant') return 'Tenant pays, ₪0 for you';
+  if (decision.type === 'landlord') return 'Asks you first';
+  if (decision.type === 'urgent') return `Urgent, approved up to ${money(decision.cap)}. Call ${decision.contact.name}`;
+  if (decision.contact.self) return 'You handle this one yourself';
+  return `Approved up to ${money(decision.cap)}. Call ${decision.contact.name}${decision.afterHours ? ' in working hours' : ''}`;
+}
+
+/** Marks the rules that decided the last report. Runs again on every edit, without asking the AI again. */
+function renderMatch() {
+  for (const row of document.querySelectorAll('#rules .hit')) row.classList.remove('hit');
+  if (!matchedReport) {
+    $('match').replaceChildren();
+    return;
+  }
+  if (!matchedReport.is_repair) {
+    $('match').replaceChildren('This does not look like a repair.');
+    return;
+  }
+  const decision = decideReport(matchedReport);
+  $('match').replaceChildren(el('strong', { textContent: outcomeTitle(decision) }),
+    para(matchedReport.english_summary), para(decision.reason));
+  const contactKey = Object.hasOwn(rules.contacts, matchedReport.category) ? matchedReport.category : 'general';
+  const hits = [
+    decision.clause && `clause-${decision.clause.id}`,
+    decision.cap && `contact-${contactKey}`,
+    { approved: 'cap', urgent: 'urgentCap' }[decision.type],
+  ];
+  for (const row of document.querySelectorAll('#rules [data-rule]')) row.classList.toggle('hit', hits.includes(row.dataset.rule));
+}
+
+/** Fills the rule sheet with the current rules. */
+function renderRules() {
   const form = $('rules-form');
-  form.elements.cap.value = source.cap;
-  form.elements.urgentCap.value = source.urgentCap;
-  form.elements.start.value = source.hours.start;
-  form.elements.end.value = source.hours.end;
-  $('contacts').replaceChildren(...Object.entries(source.contacts).map(([key, contact]) => el('div', { className: 'row' },
+  form.elements.cap.value = rules.cap;
+  form.elements.urgentCap.value = rules.urgentCap;
+  form.elements.start.value = rules.hours.start;
+  form.elements.end.value = rules.hours.end;
+  $('contacts').replaceChildren(...Object.entries(rules.contacts).map(([key, contact]) => ruleRow(`contact-${key}`, 'row',
     el('span', { textContent: contact.label }),
     el('input', { name: `name-${key}`, value: contact.name, required: true, ariaLabel: `${contact.label}: name` }),
     el('input', { name: `phone-${key}`, value: contact.phone, ariaLabel: `${contact.label}: phone` }),
     el('label', {}, el('input', { type: 'checkbox', name: `self-${key}`, checked: contact.self }), ' I do it'))));
-  $('clauses').replaceChildren(...source.clauses.map((clause) => el('div', { className: 'clause' },
+  $('clauses').replaceChildren(...rules.clauses.map((clause) => ruleRow(`clause-${clause.id}`, 'clause',
     el('strong', { textContent: clause.title }),
     el('select', { name: `payer-${clause.id}`, ariaLabel: `Who pays: ${clause.title}` },
       ...[['landlord', 'I pay'], ['tenant', 'Tenant pays'], ['building', 'Building']].map(([value, label]) => el('option', {
         value, textContent: label, selected: clause.payer === value,
       }))),
     el('span', { className: 'muted', textContent: clause.text }))));
-  if (!$('rules').open) $('rules').showModal();
+  renderMatch();
+}
+
+function ruleRow(rule, className, ...children) {
+  const row = el('div', { className }, ...children);
+  row.dataset.rule = rule;
+  return row;
 }
 
 function saveRules() {
+  if (!$('rules-form').reportValidity()) {
+    $('saved').textContent = 'Not saved yet: fix the marked field.';
+    return;
+  }
   const data = new FormData($('rules-form'));
   rules.cap = Number(data.get('cap'));
   rules.urgentCap = Number(data.get('urgentCap'));
   rules.hours = { start: Number(data.get('start')), end: Number(data.get('end')) };
   for (const [key, contact] of Object.entries(rules.contacts)) {
+    const wasSelf = contact.self;
     contact.self = data.has(`self-${key}`);
-    contact.name = contact.self ? LANDLORD : data.get(`name-${key}`);
+    if (contact.self) contact.name = LANDLORD;
+    else contact.name = wasSelf ? SAMPLE_RULES.contacts[key].name : data.get(`name-${key}`);
+    $('rules-form').elements[`name-${key}`].value = contact.name;
     contact.phone = data.get(`phone-${key}`);
   }
   for (const clause of rules.clauses) clause.payer = data.get(`payer-${clause.id}`);
   localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+  $('saved').textContent = 'Saved.';
+  renderMatch();
+  if (!state.conversation.length) start();
 }
 
 function openKey() {
@@ -440,8 +629,22 @@ $('key-form').onsubmit = () => {
   if (key) sessionStorage.setItem(VISITOR_KEY, key);
   else sessionStorage.removeItem(VISITOR_KEY);
 };
-$('open-rules').onclick = () => openRules(rules);
-$('cancel').onclick = () => $('rules').close();
-$('restore').onclick = () => openRules(SAMPLE_RULES);
-$('rules-form').onsubmit = () => { saveRules(); if (!state.conversation.length) start(); };
+$('open-rules').onclick = () => showView('rules');
+for (const tab of document.querySelectorAll('[data-view]')) tab.onclick = () => showView(tab.dataset.view);
+$('clock').onchange = renderMatch;
+$('test-form').onsubmit = (event) => { event.preventDefault(); testRules(); };
+$('rules-form').onchange = saveRules;
+$('rules-form').onsubmit = (event) => event.preventDefault();
+$('restore').onclick = () => {
+  rules = structuredClone(SAMPLE_RULES);
+  renderRules();
+  saveRules();
+};
+$('restore-cases').onclick = () => {
+  cases = structuredClone(SAMPLE_CASES);
+  localStorage.removeItem(CASES_KEY);
+  if (selectedCase !== LIVE) selectedCase = cases[0].id;
+  renderInbox();
+};
+renderRules();
 start();

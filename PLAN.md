@@ -51,6 +51,8 @@ reimbursed. The app does not move money.
 | 8 | Receipt and mark reimbursed | P0 | Case closes with the total | todo |
 | 9 | Two phones side by side, with a time switch and Start over | P0 | Core flow can be run from one page | todo |
 | 10 | "Not sure" is a valid answer to every question | P0 | A one-line incident still reaches a decision | todo |
+| 11 | All repairs: list of sample repairs plus the one on the phones (touches core) | P1 | Answering or editing a repair changes the list; Start over keeps it | done |
+| 12 | Rule sheet: always visible, saves on edit, marks the rules that decided (touches core) | P1 | Changing a rule changes the shown decision; Start over keeps it | done |
 
 **Not building:** contract reading (next step), tenant link on another phone (next step), real WhatsApp bot, technician search or booking, payments, accounts, price
 benchmarks, reminders.
@@ -72,3 +74,11 @@ First cut if late: the receipt image (keep the amount).
 - The landlord has at least one person they trust; if not, the tenant finds one within the cap.
 - Sample caps, editable: ₪500 per repair, ₪1,500 urgent. Working hours 08:00-20:00, Sun-Thu.
 - English interface; the tenant may write in Hebrew or English and is answered in that language.
+
+## Decisions
+- Ilan chose the two phones plus the repairs list and the rule sheet, as three views of one page. The
+  rule sheet replaces the rules dialog, so rules are edited in one place. Cost: more to look at, so the
+  phones stay the first view.
+- Start over clears only the incident on the phones. Edited rules and repairs stay; each has Restore sample.
+- Closed repairs of the tenant's apartment are the history the assistant uses to spot a repeat fault, so
+  editing them can change a decision.
