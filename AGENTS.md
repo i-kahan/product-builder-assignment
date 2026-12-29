@@ -138,6 +138,9 @@ core flow.
 
 - Log a decision in `PLAN.md` only when there was a real alternative: choice, reason, cost.
 - Write `README.md` from `templates/README.md` in phase 52-57. State only what is true now.
+- The README must have a "Next steps" section: what Ilan would do with more time, and which
+  features would make this a better product. Draw on the unbuilt P1s and P2s, "What's left" and
+  the brainstorm. Be specific to this product and rank by user value; no generic filler.
 - One diagram: copy `templates/workflow.dot` to `docs/`, edit it, then
   `dot -Tpng docs/workflow.dot -o docs/workflow.png`. Look at the PNG before using it.
 - Leave the README's "How I used AI" section as a draft for Ilan to finish.

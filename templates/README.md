@@ -16,8 +16,14 @@
 ## How it was checked
 <Tests, evaluation results and manual checks, with real numbers.>
 
-## Limits and next steps
-<What is mocked, missing or known to be weak. What I would do next, and why.>
+## Limits
+<What is mocked, missing or known to be weak.>
+
+## Next steps
+**With more time:** <2-3 items that finish or harden what is here, most valuable first, with why.>
+
+**Towards a better product:** <2-3 features, each with the user problem it solves and how I would
+know it worked.>
 
 ## How I used AI
 <What the agents did, what I decided, and what I corrected. The agent instructions in
