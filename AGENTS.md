@@ -9,12 +9,12 @@ If these rules conflict with the assignment, the assignment wins. The brief is i
 
 ## 1. Workflow
 
-Run `scripts/clock.sh` to see the time. Obey the phase it reports.
+Obey the phase for the current minute.
 
 | Minutes | Phase | Exit condition |
 |---|---|---|
 | 0-9 | Brainstorm with Ilan (below) | Ilan chose the direction |
-| 9-12 | Plan | `PLAN.md` filled from `templates/PLAN.md`; Ilan approved it |
+| 9-12 | Plan | `PLAN.md` written; Ilan approved it |
 | 12-25 | Working slice | The core flow runs end to end, however plain; committed |
 | 25-32 | MVP | Every P0 done, tested and committed |
 | 32-43 | Extras | P1s built in parallel (section 4); all merged or dropped by minute 40 |
@@ -142,22 +142,15 @@ core flow.
 ## 10. Documentation
 
 - Log a decision in `PLAN.md` only when there was a real alternative: choice, reason, cost.
-- Write `README.md` from `templates/README.md` in phase 52-57. State only what is true now.
+- Write `README.md` in phase 52-57. State only what is true now.
 - The README must have a "Next steps" section: what Ilan would do with more time, and which
   features would make this a better product. Draw on the unbuilt P1s and P2s, "What's left" and
   the brainstorm. Be specific to this product and rank by user value; no generic filler.
-- One diagram: copy `templates/workflow.dot` to `docs/`, edit it, then
+- One diagram: edit `docs/workflow.dot`, then
   `dot -Tpng docs/workflow.dot -o docs/workflow.png`. Look at the PNG before using it.
 - Leave the README's "How I used AI" section as a draft for Ilan to finish.
-- Submission cleanup, just before the clean-clone check. Untrack the working files (they stay
-  on disk, so the clock keeps running):
-  `git rm -q --cached --ignore-unmatch .claude/settings.json scripts/clock.sh scripts/make_zip.sh templates/PLAN.md templates/README.md templates/workflow.dot docs/.gitkeep`
-  Then add those paths to `.git/info/exclude`; do the same for `pyproject.toml` if there is no
-  Python. Remove the mentions of the scripts, templates and this step from `AGENTS.md`,
-  and commit. Keep `PLAN.md`, `AGENTS.md`, `CLAUDE.md` and `standards/`.
 - Clean-clone check: clone the repo to a temporary folder, follow the README exactly, and open
-  the result the way the reviewer will. For a zip, run
-  `scripts/make_zip.sh` and check the unpacked copy.
+  the result the way the reviewer will. For a zip, check the unpacked copy.
 
 ## Read only when relevant
 

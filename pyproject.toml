@@ -1,9 +1,0 @@
-[project]
-name = "guesty-assignment"
-version = "0.1.0"
-description = "Guesty home assignment"
-requires-python = ">=3.13"
-dependencies = []
-
-[tool.uv]
-package = false
