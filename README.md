@@ -36,7 +36,7 @@ To run it on your machine you need Node 22 or later and an Anthropic API key:
 
 ## How it was checked
 - 21 automated tests cover the rules and the API.
-- 16 incidents that are not in the log's wording run through the live model, with every question
+- 16 incidents, 15 of them not in the log, run through the live model, with every question
   answered "Not sure": 16 of 16 gave the expected decision. An earlier run scored 13 of 14, and the
   instructions were then improved, so this is not an unbiased score.
 - An independent AI review found 8 defects, such as a second incident being ignored. All were fixed,
