@@ -65,6 +65,7 @@ nav button[aria-current] { background: #1d2733; color: #fff; }
 .inbox { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
 .case { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; font-weight: 400; background: none; color: inherit; border-top: 1px solid #dde2e8; border-radius: 0; padding: 10px; }
 .case[aria-current] { background: #e3eafa; }
+.reimburse { margin: 0 10px 12px; }
 .case strong, .case small { display: block; overflow-wrap: anywhere; }
 .case small { color: #4c5763; font-size: 13px; }
 #case-detail { padding-top: 18px; }

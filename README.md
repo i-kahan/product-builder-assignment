@@ -23,7 +23,7 @@ To run it on your machine you need Node 22 or later and an Anthropic API key:
 - Fixed rules choose: approved up to the cap, urgent cap at any hour, tenant pays, building
   committee, or landlord decides.
 - A price over the cap waits for the landlord. The case ends with a receipt and a reimbursement mark.
-- "All repairs" lists what needs the landlord and what the rules handled: editable sample repairs, plus
+- "All repairs" lists what needs the landlord, what to reimburse (with its own button) and what the rules handled: editable sample repairs, plus
   the ones reported on the phones.
 - "My rules" shows the caps, contacts, hours and who pays, and marks the rules that decided. A change
   is saved at once and the decision follows. "Start over" keeps edited rules and repairs.
@@ -38,12 +38,16 @@ To run it on your machine you need Node 22 or later and an Anthropic API key:
   not yet connect two real phones.
 
 ## How it was checked
-- 25 automated tests cover the rules, the repairs list and the API.
+- 26 automated tests cover the rules, the repairs list and the API.
 - 16 incidents, 15 of them not in the log, run through the live model, with every question
   answered "Not sure": 16 of 16 gave the expected decision. An earlier run scored 13 of 14, and the
   instructions were then improved, so this is not an unbiased score.
 - An independent AI review found 8 defects, such as a second incident being ignored. All were fixed,
   and the main scenarios were replayed in the browser.
+- A second AI review covered the repairs list and the rule sheet. It found 13 more, such as an earlier
+  repair losing its reimbursement when a new one was reported. These were
+  fixed and the serious ones replayed. Still open: an urgent leak from a neighbour asks the landlord
+  to call them, but is listed as "In progress".
 
 ## Limits
 - Sample data: the people, contract, contacts and past repairs. Nothing is sent and no money moves.

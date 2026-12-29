@@ -79,8 +79,8 @@
     <div class="grid">
       <label data-rule="cap">Normal repair, up to ₪<input type="number" min="1" name="cap" required></label>
       <label data-rule="urgentCap">Urgent repair, any hour, up to ₪<input type="number" min="1" name="urgentCap" required></label>
-      <label>Working day starts (hour)<input type="number" min="0" max="23" name="start" required></label>
-      <label>Working day ends (hour)<input type="number" min="1" max="24" name="end" required></label>
+      <label data-rule="hours">Working day starts (hour)<input type="number" min="0" max="23" name="start" required></label>
+      <label data-rule="hours">Working day ends (hour)<input type="number" min="1" max="24" name="end" required></label>
     </div>
     <h3>Who pays, by the contract</h3>
     <div id="clauses"></div>

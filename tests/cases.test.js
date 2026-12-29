@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ANSWERS, answerCase, historyLines } from '../public/cases.js';
+import { ANSWERS, REIMBURSED, answerCase, historyLines } from '../public/cases.js';
 import { SAMPLE_CASES, SAMPLE_HISTORY } from '../public/sample.js';
 
 const repair = (extra) => ({
@@ -30,6 +30,12 @@ test('answering closes the question and leaves the sample data unchanged', () =>
     }
   }
   assert.deepEqual(SAMPLE_CASES, before);
+});
+
+test('a reimbursed repair is closed, keeps its cost and joins the history', () => {
+  const paid = answerCase(repair({ status: 'pay', cost: 350 }), REIMBURSED);
+  assert.equal(paid.status, 'done');
+  assert.deepEqual(historyLines([paid], 'Herzl 12'), ['May: Drain blocked, Fixed and reimbursed, ₪350']);
 });
 
 test('a sample repair needs the landlord exactly when it has a question', () => {
