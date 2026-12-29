@@ -3,7 +3,7 @@ body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1d2733; backgro
 header { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: end; max-width: 1060px; margin: 0 auto; padding: 20px 16px 8px; }
 h1 { margin: 0; font-size: 24px; }
 header p { margin: 4px 0 0; max-width: 60ch; }
-.controls { display: flex; gap: 12px; align-items: end; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .controls label { font-size: 13px; display: grid; gap: 4px; }
 .demo-note { max-width: 1028px; margin: 8px auto 14px; padding: 8px 12px; background: #fff6da; border-radius: 8px; font-size: 13px; }
 main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1060px; margin: 0 auto; padding: 0 16px 24px; }

@@ -112,10 +112,9 @@ function setBusy(busy) {
 }
 
 function currentTime() {
-  const value = $('clock').value;
-  if (value === 'now') return israelTime(new Date());
-  const [day, hour] = value.split(',').map(Number);
-  return { day, hour };
+  const day = $('clock-day').value;
+  if (day === 'now') return israelTime(new Date());
+  return { day: Number(day), hour: Number($('clock-time').value.split(':')[0]) };
 }
 
 async function receive(text) {
@@ -767,7 +766,15 @@ $('key-form').onsubmit = () => {
 };
 $('open-rules').onclick = () => showView('rules');
 for (const tab of document.querySelectorAll('[data-view]')) tab.onclick = () => showView(tab.dataset.view);
-$('clock').onchange = renderMatch;
+$('clock-day').onchange = () => {
+  $('clock-time-label').hidden = $('clock-day').value === 'now';
+  renderMatch();
+};
+$('clock-time').onchange = () => {
+  // A cleared time has no hour to decide by.
+  if (!$('clock-time').value) $('clock-time').value = $('clock-time').defaultValue;
+  renderMatch();
+};
 $('test-form').onsubmit = (event) => { event.preventDefault(); testRules(); };
 $('rules-form').onchange = saveRules;
 $('rules-form').onsubmit = (event) => event.preventDefault();

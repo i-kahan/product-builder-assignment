@@ -15,12 +15,19 @@
   </div>
   <div class="controls">
     <label>Pretend it is
-      <select id="clock">
+      <select id="clock-day">
         <option value="now">Right now</option>
-        <option value="2,11">Tuesday 11:00</option>
-        <option value="2,23">Tuesday 23:10</option>
-        <option value="6,12">Saturday 12:00</option>
+        <option value="0">Sunday</option>
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+        <option value="5">Friday</option>
+        <option value="6">Saturday</option>
       </select>
+    </label>
+    <label id="clock-time-label" hidden>At
+      <input id="clock-time" type="time" value="23:10">
     </label>
     <button id="open-key" class="secondary">AI key</button>
     <button id="reset" class="secondary">Start over</button>
