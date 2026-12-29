@@ -41,16 +41,16 @@ reimbursed. The app does not move money.
 ## Requirements
 | # | Requirement | Priority | Done when | Status |
 |---|---|---|---|---|
-| 1 | "A link we can open without creating an account" | P0 | Opens in a logged-out browser | todo |
-| 2 | "useful to the landlord in each of these 3 incidents" | P0 | 8 unseen incidents give a sensible decision | todo |
-| 3 | "clear and simple to use" | P0 | First decision without any setup, using the sample rules | todo |
-| 4 | Preloaded contract clauses; editable rules | P0 | Changing who pays or a cap changes the next decision | todo |
-| 5 | Rules: contact, cap, urgent cap, hours | P0 | Unit tests on every row of the table | todo |
-| 6 | Report, questions, decision | P0 | Runs end to end on the live link | todo |
-| 7 | Quote over cap -> landlord approval | P0 | Over-cap quote is blocked until approved | todo |
-| 8 | Receipt and mark reimbursed | P0 | Case closes with the total | todo |
-| 9 | Two phones side by side, with a time switch and Start over | P0 | Core flow can be run from one page | todo |
-| 10 | "Not sure" is a valid answer to every question | P0 | A one-line incident still reaches a decision | todo |
+| 1 | "A link we can open without creating an account" | P0 | Opens in a logged-out browser | done |
+| 2 | "useful to the landlord in each of these 3 incidents" | P0 | 8 unseen incidents give a sensible decision | done |
+| 3 | "clear and simple to use" | P0 | First decision without any setup, using the sample rules | done |
+| 4 | Preloaded contract clauses; editable rules | P0 | Changing who pays or a cap changes the next decision | done |
+| 5 | Rules: contact, cap, urgent cap, hours | P0 | Unit tests on every row of the table | done |
+| 6 | Report, questions, decision | P0 | Runs end to end on the live link | done |
+| 7 | Quote over cap -> landlord approval | P0 | Over-cap quote is blocked until approved | done |
+| 8 | Receipt and mark reimbursed | P0 | Case closes with the total | done |
+| 9 | Two phones side by side, with a time switch and Start over | P0 | Core flow can be run from one page | done |
+| 10 | "Not sure" is a valid answer to every question | P0 | A one-line incident still reaches a decision | done |
 
 **Not building:** contract reading (next step), tenant link on another phone (next step), real WhatsApp bot, technician search or booking, payments, accounts, price
 benchmarks, reminders.
@@ -62,9 +62,9 @@ writes the chat; `rules.js` decides approvals and amounts, and has tests. Data s
 ## Steps
 | Step | Finish by minute | Status |
 |---|---|---|
-| 1. Slice, deployed: report -> questions -> decision, sample rules | 27 | todo |
-| 2. Rule editing, quote approval, receipt | 36 | todo |
-| 4. Review, fixes, README, three lines | 56 | todo |
+| 1. Slice, deployed: report -> questions -> decision, sample rules | 27 | done |
+| 2. Rule editing, quote approval, receipt | 36 | done |
+| 4. Review, fixes, README, three lines | 56 | in progress |
 
 First cut if late: the receipt image (keep the amount).
 

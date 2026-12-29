@@ -1,0 +1,18 @@
+digraph {
+  rankdir=LR; nodesep=0.35; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#f1f4f8", fontname="Helvetica", fontsize=12];
+  edge [fontname="Helvetica", fontsize=10];
+  msg [label="Tenant writes,\nor landlord pastes"];
+  ai [label="AI understands,\nasks up to 3 questions", fillcolor="#fff1cc"];
+  rules [label="Fixed rules decide\n(contract, caps, hours)", fillcolor="#d5f2e6"];
+  ok [label="Approved up to\nnormal or urgent cap"];
+  other [label="Tenant pays, or\nbuilding committee"];
+  land [label="Landlord decides"];
+  quote [label="Quote checked\nagainst the cap"];
+  done [label="Receipt, then\nmarked reimbursed"];
+  msg -> ai -> rules;
+  rules -> ok; rules -> other; rules -> land [label="unclear or repeat"];
+  land -> quote [label="approves"]; ok -> quote;
+  quote -> land [label="over the cap", constraint=false];
+  quote -> done;
+}
