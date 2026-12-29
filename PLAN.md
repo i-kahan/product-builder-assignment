@@ -26,10 +26,10 @@ safety steps first, before any question.
 **3. Decision (fixed rules in code, never the AI). First match wins:**
 | Case | Result |
 |---|---|
+| Shared building system | Contact the building committee. If urgent, alert the landlord, who can approve protection inside the apartment |
+| Tenant's job by contract | Tenant arranges and pays; the clause is shown. If urgent, the landlord is alerted |
 | Urgent (danger, spreading water, no power, cannot lock the door) | Approved now, at any hour, up to the urgent cap. Trusted person first; if no answer, any licensed technician |
-| Shared building system | Contact the building committee; nothing to pay |
-| Contract says tenant | Tenant arranges and pays; the clause is shown |
-| Contract silent, or a repeat of the same fault | Landlord decides |
+| Contract silent, cause in another apartment, or a repeat of the same fault | Landlord decides |
 | Landlord's responsibility | Approved: call the trusted person, or find a technician, up to the cap. After hours: book for working hours, to avoid weekend prices |
 
 **4. Over the cap.** Tenant enters the quote; the landlord approves or declines. Silence never

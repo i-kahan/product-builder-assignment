@@ -70,8 +70,8 @@ export function decide(report, rules, now) {
     type: 'approved',
     cap: rules.cap,
     reason: afterHours
-      ? 'Your job by contract and it can wait, so it is booked for working hours to avoid a higher price.'
-      : 'Your job by contract and within your limit.',
+      ? 'You pay for this by your rules. It can wait, so the tenant was asked to call in working hours to avoid a higher price.'
+      : 'You pay for this by your rules, and it does not need you up to your limit.',
   };
 }
 
@@ -79,4 +79,15 @@ export function decide(report, rules, now) {
 export function checkPrice(price, cap) {
   if (!Number.isFinite(price) || price <= 0) return 'invalid';
   return price <= cap ? 'ok' : 'over';
+}
+
+/**
+ * Whether new facts should replace a decision that was already made. What the landlord decided
+ * by hand stands, and an urgent approval is not taken back because the danger has passed.
+ */
+export function shouldReplace(current, next, landlordAnswered) {
+  if (current.type === next.type) return false;
+  if (next.type === 'urgent') return true;
+  if (landlordAnswered) return false;
+  return !(current.type === 'urgent' && ['approved', 'landlord'].includes(next.type));
 }

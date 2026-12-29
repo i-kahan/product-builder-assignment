@@ -26,7 +26,7 @@
     <button id="reset" class="secondary">New incident</button>
   </div>
 </header>
-<p class="demo-note"><strong>Demo:</strong> play both sides. The AI chat and the rules are real. Dana, Noa, the contract and the contacts are samples, and nothing is sent or paid.</p>
+<p class="demo-note"><strong>Demo:</strong> play both sides. The AI chat and the rules are real. Dana, Noa, the contract, the contacts and past repairs are samples, and nothing is sent or paid.</p>
 <main>
   <section class="phone" aria-label="Tenant's phone">
     <div class="bar tenant-bar"><strong>Tenant's phone</strong><span>Noa · chat with the repairs assistant</span></div>
@@ -59,9 +59,13 @@
       <label>Working day ends (hour)<input type="number" min="1" max="24" name="end" required></label>
     </div>
     <h3>Who to call</h3>
+    <label>My phone, for repairs I do myself <input name="landlordPhone" required></label>
     <div id="contacts"></div>
     <h3>Who pays, by the contract</h3>
     <div id="clauses"></div>
+    <h3>Past repairs (sample)</h3>
+    <p class="muted">A fault that comes back needs your decision, so you don't pay for the same patch again.</p>
+    <ul id="history"></ul>
     <div class="dialog-actions">
       <button type="button" id="restore" class="secondary">Restore sample</button>
       <button type="button" id="cancel" class="secondary">Cancel</button>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkPrice, decide, isAfterHours, israelTime } from '../public/rules.js';
+import { checkPrice, decide, isAfterHours, israelTime, shouldReplace } from '../public/rules.js';
 
 const rules = {
   cap: 500,
@@ -93,4 +93,21 @@ test('after hours covers nights, Friday and Saturday', () => {
 
 test('time is read in Israel, not in the browser timezone', () => {
   assert.deepEqual(israelTime(new Date('2026-12-29T22:30:00Z')), { day: 3, hour: 0 });
+});
+
+test('new facts replace a decision', () => {
+  const is = (type) => ({ type });
+  assert.equal(shouldReplace(is('approved'), is('tenant'), false), true);
+  assert.equal(shouldReplace(is('tenant'), is('approved'), false), true);
+  assert.equal(shouldReplace(is('approved'), is('approved'), false), false);
+});
+
+test('an answer from the landlord is only replaced by an emergency', () => {
+  assert.equal(shouldReplace({ type: 'landlord' }, { type: 'tenant' }, true), false);
+  assert.equal(shouldReplace({ type: 'landlord' }, { type: 'urgent' }, true), true);
+});
+
+test('an urgent approval is not taken back, unless the tenant has to pay', () => {
+  assert.equal(shouldReplace({ type: 'urgent' }, { type: 'approved' }, false), false);
+  assert.equal(shouldReplace({ type: 'urgent' }, { type: 'tenant' }, false), true);
 });

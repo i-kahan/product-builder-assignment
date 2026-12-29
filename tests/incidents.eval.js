@@ -33,7 +33,7 @@ async function understand(conversation, asked) {
       task: 'understand',
       input: {
         conversation, clauses: SAMPLE_RULES.clauses, history: SAMPLE_HISTORY,
-        questions_already_asked: asked, already_decided: null,
+        questions_already_asked: asked, case_closed: false, current_report: null,
       },
     }),
   });
