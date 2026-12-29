@@ -2,6 +2,7 @@ import { historyLines } from './cases.js';
 
 // Sample landlord for the demo. Invented people and phone numbers.
 export const SAMPLE_RULES = {
+  landlordPhone: '050-555-0100',
   cap: 500,
   urgentCap: 1500,
   hours: { start: 8, end: 20 },
@@ -25,6 +26,7 @@ export const SAMPLE_RULES = {
     walls: { label: 'Walls, damp, windows', name: 'Avi the handyman', phone: '050-555-0106', self: false },
     gas: { label: 'Gas', name: 'Gal, licensed gas technician', phone: '050-555-0107', self: false },
     pests: { label: 'Pest control', name: 'Clean-Home Tal', phone: '050-555-0108', self: false },
+    committee: { label: 'Building committee', name: 'Shula, building committee', phone: '050-555-0109', self: false },
     general: { label: 'Anything else', name: 'Avi the handyman', phone: '050-555-0106', self: false },
   },
 };

@@ -1,10 +1,10 @@
 import { ANSWERS, STATUS_LABELS, answerCase, historyLines } from './cases.js';
-import { checkPrice, decide, israelTime } from './rules.js';
+import { checkPrice, decide, israelTime, shouldReplace } from './rules.js';
 import { SAMPLE_CASES, SAMPLE_RULES, TENANT_APARTMENT } from './sample.js';
 
 const LANDLORD = 'Dana';
 const TENANT = 'Noa';
-const RULES_KEY = 'standing-approval-rules-v2';
+const RULES_KEY = 'standing-approval-rules-v3';
 const CASES_KEY = 'standing-approval-cases-v1';
 const LIVE = 'live';
 const VISITOR_KEY = 'standing-approval-ai-key';
@@ -59,7 +59,9 @@ function track(note, status = 'open') {
 }
 
 function landlordCard(kind, title, ...children) {
-  track(title, kind === 'ask' ? 'ask' : 'open');
+  // An urgent case without an approved amount waits for the landlord too.
+  const waiting = kind === 'ask' || (kind === 'urgent' && !state.decision.cap);
+  track(title, waiting ? 'ask' : 'open');
   return show('landlord-feed', el('article', { className: `card ${kind}` }, el('h3', { textContent: title }), ...children));
 }
 
@@ -124,7 +126,15 @@ async function understand() {
       clauses: rules.clauses,
       history: historyLines(cases, TENANT_APARTMENT),
       questions_already_asked: current.asked,
-      already_decided: current.decision?.type ?? null,
+      case_closed: current.closed,
+      current_report: current.report && {
+        summary: current.report.english_summary,
+        category: current.report.category,
+        urgent: current.report.urgent,
+        source: current.report.source,
+        clause_id: current.report.clause_id,
+        repeat: current.report.repeat,
+      },
     });
     if (current !== state) return;
     await handleReport(report);
@@ -163,7 +173,26 @@ const decideReport = (report) => decide({
   repeat: report.repeat,
 }, rules, currentTime());
 
+/** Starts the next case in the same chat, from the tenant's latest message. */
+async function startNextIncident() {
+  closeOpenBox('Moved on to a new incident.');
+  const previous = liveCase();
+  // Its open question was closed with it, so it no longer waits for the landlord.
+  if (previous.status === 'ask') previous.status = 'open';
+  const earlier = [...state.earlier, { ...previous, id: `earlier-${state.earlier.length}` }];
+  Object.assign(state, emptyCase(), {
+    earlier,
+    conversation: state.conversation.slice(-1),
+  });
+  show('landlord-feed', el('p', { className: 'muted', textContent: 'New incident' }));
+  await understand();
+}
+
 async function handleReport(report) {
+  if (report.new_incident && state.decision) {
+    await startNextIncident();
+    return;
+  }
   showSafety(report.safety_steps);
   if (!report.is_repair && !state.decision) {
     say(report.reply);
@@ -175,24 +204,32 @@ async function handleReport(report) {
     say(report.reply);
     showQuestions(questions);
     landlordCard('', 'New report, details being collected', para(report.english_summary),
-      para('The assistant is asking your tenant what is missing. Nothing for you to do.', 'muted'));
+      para('The assistant is asking your tenant what is missing. Nothing for you to do. (Demo: answer on the tenant\'s phone.)', 'muted'));
     return;
   }
   const decision = decideReport(report);
 
-  const alreadyUrgent = state.decision?.type === 'urgent';
-  const becameUrgent = report.urgent && decision.type === 'urgent' && !alreadyUrgent;
-  if (state.decision && !becameUrgent) {
-    say(report.reply);
-    if (report.quoted_price > 0 && state.limit > 0) await handleQuote(report.quoted_price);
-    else showTenantAction();
-    return;
+  const price = report.quoted_price;
+  if (state.decision) {
+    const priceForLandlord = price > 0 && state.decision.type === 'landlord' && !state.landlordAnswered;
+    const replace = !state.closed
+      && (priceForLandlord || shouldReplace(state.decision, decision, state.landlordAnswered));
+    if (!replace) {
+      say(report.reply);
+      if (price > 0 && state.limit > 0 && !state.closed) await handleQuote(price);
+      else showTenantAction();
+      return;
+    }
+    // Never lower an amount the landlord already approved by hand.
+    if (state.landlordAnswered) decision.cap = Math.max(decision.cap, state.limit);
   }
+  const updated = Boolean(state.decision);
   state.decision = decision;
   state.report = report;
   matchedReport = report;
   renderMatch();
-  await announce();
+  await announce(updated);
+  if (price > 0 && state.limit > 0) await handleQuote(price);
 }
 
 function showSafety(steps) {
@@ -225,9 +262,29 @@ function showQuestions(questions) {
   $('tenant-action').replaceChildren(form);
 }
 
-const contactLine = (contact) => `${contact.name}${contact.phone ? `, ${contact.phone}` : ''}`;
+const phoneOf = (contact) => (contact.self ? rules.landlordPhone : contact.phone);
+const contactLine = (contact) => `${contact.self ? LANDLORD : contact.name}${phoneOf(contact) ? `, ${phoneOf(contact)}` : ''}`;
 
-async function announce() {
+/** Only the newest question to the landlord can be answered. */
+function closeOpenBox(text = 'Replaced by the newer update below.') {
+  state.openBox?.replaceChildren(text);
+  state.openBox = null;
+}
+
+function openBox(...children) {
+  closeOpenBox();
+  state.openBox = el('div', { className: 'actions' }, ...children);
+  return state.openBox;
+}
+
+function answerBox(text) {
+  state.openBox?.replaceChildren(text);
+  state.openBox = null;
+}
+
+async function announce(updated) {
+  closeOpenBox();
+  if (updated) show('landlord-feed', el('p', { className: 'muted', textContent: `${TENANT} added something that changes the decision:` }));
   const { decision, report } = state;
   const { contact, clause, cap } = decision;
   state.limit = cap;
@@ -235,6 +292,7 @@ async function announce() {
     para(report.english_summary),
     para(decision.reason, 'muted'),
     clause ? para(`Contract: "${clause.text}"`, 'muted') : null,
+    report.quoted_price > 0 ? para(`Price quoted: ${money(report.quoted_price)}`) : null,
     report.repeat_note ? para(`Before: ${report.repeat_note}`) : null,
     report.landlord_tip ? para(`Tip: ${report.landlord_tip}`) : null,
   ];
@@ -246,16 +304,27 @@ async function announce() {
     }, 'secondary'));
 
   if (decision.type === 'committee') {
+    const committee = rules.contacts.committee;
+    if (decision.urgent) {
+      landlordCard('urgent', 'Urgent: call the building committee now', ...details, para(contactLine(committee)),
+        para('The committee must fix the source. You can still approve a technician to limit damage inside the apartment.'),
+        approveControls('Approve'), handover('the committee'));
+      await tell(`This is urgent and comes from the building. Call the building committee now: ${contactLine(committee)}. I alerted ${LANDLORD} too, and will tell you here if a technician is approved.`,
+        [committee.phone]);
+      return;
+    }
     landlordCard('ok', 'Building committee, ₪0 for you', ...details,
-      para('To do: send this to your building committee.'), handover('the committee'));
+      para(`To do: send this to your building committee (${contactLine(committee)}).`), handover('the committee'));
     await tell(`This looks like a building problem, so the building committee needs to fix it. ${LANDLORD} has a message ready to send them. Please don't pay a technician for it.`);
     return;
   }
   if (decision.type === 'tenant') {
-    landlordCard('ok', 'Tenant pays, ₪0 for you', ...details,
-      para(`${TENANT} was told, with the contract clause. Nothing for you to do.`),
+    landlordCard(decision.urgent ? 'urgent' : 'ok', decision.urgent ? 'Urgent, tenant pays: check your apartment' : 'Tenant pays, ₪0 for you', ...details,
+      para(decision.urgent
+        ? `Your apartment may be at risk. Call ${TENANT} to make sure it is being handled.`
+        : `${TENANT} was told, with the contract clause. Nothing for you to do.`),
       approveControls("I'll cover it anyway"));
-    await tell(`By the rental contract, this one is for you to arrange and pay: "${clause.text}" If you think the cause is different, tell me what happened. If you need someone, ${LANDLORD} works with ${contactLine(contact)}.`);
+    await tell(`${decision.urgent ? 'This is urgent, so please get someone now. ' : ''}By the rental contract, this one is for you to arrange and pay: "${clause.text}" If you think the cause is different, tell me what happened.${contact.self ? '' : ` If you need someone, ${LANDLORD} works with ${contactLine(contact)}.`}`);
     return;
   }
   if (decision.type === 'landlord') {
@@ -290,21 +359,22 @@ async function announce() {
   await tell(urgent
     ? `This is urgent, so you don't need to wait for ${LANDLORD}. You are approved to spend up to ${money(cap)}. Call ${contactLine(contact)} now. If there is no answer, call any licensed technician.${neighbourLine} Ask for the price before work starts and write it below. Keep the receipt.`
     : `Approved: you can get this fixed for up to ${money(cap)}. ${wait ? `It can wait, so please call in working hours (Sunday to Thursday, ${rules.hours.start}:00-${rules.hours.end}:00) to avoid a higher price.` : ''} Call ${contactLine(contact)}. If they can't come, you may find another technician within the same limit. Ask for the price before work starts and write it below. Keep the receipt.`,
-  [cap, contact.phone]);
+  [cap, phoneOf(contact)]);
   showTenantAction();
 }
 
 /** Lets the landlord approve an amount, once, or decline. */
 function approveControls(label) {
   const current = state;
-  const amount = el('input', { type: 'number', min: '1', value: String(rules.cap), ariaLabel: 'Approve up to, in shekels' });
-  const box = el('div', { className: 'actions' }, 'Up to ₪', amount);
+  const amount = el('input', { type: 'number', min: '1', value: String(state.report.quoted_price || rules.cap), ariaLabel: 'Approve up to, in shekels' });
+  const box = openBox('Up to ₪', amount);
   box.append(button(label, async () => {
     const limit = Number(amount.value);
     if (current !== state || checkPrice(limit, Infinity) === 'invalid') return;
-    box.replaceChildren(`You approved up to ${money(limit)}.`);
+    answerBox(`You approved up to ${money(limit)}.`);
     track(`You approved up to ${money(limit)}`);
     state.limit = limit;
+    state.landlordAnswered = true;
     const { contact } = state.decision;
     const who = contact.self ? 'Please find a technician' : `Call ${contactLine(contact)}. If they can't come, find another technician`;
     const cause = state.report.repeat ? ' This happened before, so ask them to find the cause and not only patch it.' : '';
@@ -315,7 +385,10 @@ function approveControls(label) {
   if (label === 'Approve') {
     box.append(button("Don't approve", async () => {
       if (current !== state) return;
-      box.replaceChildren('You did not approve it. Please contact your tenant.');
+      answerBox('You did not approve it. Please contact your tenant.');
+      state.limit = 0;
+      state.landlordAnswered = true;
+      $('tenant-action').replaceChildren();
       track('You did not approve it');
       await tell(`${LANDLORD} did not approve a technician for now and will contact you directly.`);
     }, 'secondary'));
@@ -345,12 +418,13 @@ async function handleQuote(price) {
     return;
   }
   $('tenant-action').replaceChildren(el('p', { className: 'muted', textContent: `Waiting for ${LANDLORD} to answer about ${money(price)}.` }));
-  const box = el('div', { className: 'actions' });
+  const box = openBox();
   const answer = async (label, message, limit) => {
     if (current !== state) return;
-    box.replaceChildren(label);
+    answerBox(label);
     track(label);
     state.limit = limit;
+    state.landlordAnswered = true;
     await tell(message, [limit]);
     showTenantAction();
   };
@@ -375,10 +449,10 @@ async function handleReceipt(paid, file) {
     ? el('img', { src: url, alt: 'Receipt', className: 'receipt' })
     : el('a', { href: url, target: '_blank', textContent: file.name });
   const over = paid > limit;
-  const box = el('div', { className: 'actions' });
+  const box = openBox();
   const settle = (amount) => async () => {
     if (current !== state) return;
-    box.replaceChildren(`Marked as reimbursed: ${money(amount)}. Case closed.`);
+    answerBox(`Marked as reimbursed: ${money(amount)}. Case closed.`);
     state.cost = amount;
     track(`Reimbursed ${money(amount)}`, 'done');
     await tell(`${LANDLORD} marked ${money(amount)} as reimbursed. This case is closed. Thank you for taking care of it.`, [amount]);
@@ -391,8 +465,13 @@ async function handleReceipt(paid, file) {
   await tell(`Got it: ${money(paid)}, with the receipt. ${LANDLORD} will reimburse you${over ? ' after checking the amount above the limit' : ''}.`, [paid]);
 }
 
+const emptyCase = () => ({
+  asked: false, decision: null, report: null, limit: 0, closed: false, landlordAnswered: false,
+  openBox: null, safetyShown: '', log: [], status: 'open', cost: 0, earlier: [],
+});
+
 function start() {
-  state = { conversation: [], asked: false, decision: null, report: null, limit: 0, busy: false, closed: false, log: [], status: 'open', cost: 0 };
+  state = { conversation: [], busy: false, ...emptyCase() };
   $('tenant-action').replaceChildren();
   $('tenant-feed').replaceChildren(
     el('div', { className: 'bubble bot', textContent: `Hi ${TENANT}, something broke? Tell me what happened, in your own words.` }),
@@ -401,7 +480,7 @@ function start() {
   );
   $('landlord-feed').replaceChildren(el('p', { className: 'muted empty',
     textContent: `All quiet. Your rules: ${money(rules.cap)} for a normal repair, ${money(rules.urgentCap)} for an urgent one.` }));
-  if (selectedCase === LIVE) selectedCase = cases[0].id;
+  if (!cases.some((item) => item.id === selectedCase)) selectedCase = cases[0].id;
   setBusy(false);
   renderInbox();
 }
@@ -423,8 +502,12 @@ function liveCase() {
     outcome: state.log.at(-1),
     cost: state.cost,
     status: state.status,
+    log: state.log,
   };
 }
+
+/** Everything reported in the chat since Start over, newest first. */
+const phoneCases = () => [liveCase(), ...state.earlier.toReversed()].filter(Boolean);
 
 function renderInbox() {
   renderCaseList();
@@ -432,7 +515,7 @@ function renderInbox() {
 }
 
 function renderCaseList() {
-  const all = [liveCase(), ...cases].filter(Boolean);
+  const all = [...phoneCases(), ...cases];
   $('needs-you').textContent = all.filter((item) => item.status === 'ask').length || '';
   $('case-list').replaceChildren(...Object.entries(STATUS_LABELS).flatMap(([status, label]) => {
     const items = all.filter((item) => item.status === status);
@@ -444,7 +527,7 @@ function caseButton(item) {
   const node = button('', () => { selectedCase = item.id; renderInbox(); }, 'case');
   node.append(
     el('span', {}, el('strong', { textContent: item.title, dir: 'auto' }),
-      el('small', { textContent: `${item.id === LIVE ? 'On the phones now · ' : ''}${item.apartment} · ${item.outcome}` })),
+      el('small', { textContent: `${item.log ? 'On the phones · ' : ''}${item.apartment} · ${item.outcome}` })),
     el('span', { textContent: money(item.cost) }),
   );
   if (item.id === selectedCase) node.setAttribute('aria-current', 'true');
@@ -457,14 +540,15 @@ function saveCase(item) {
 }
 
 function renderCaseDetail() {
-  if (selectedCase === LIVE) {
+  const reported = phoneCases().find((item) => item.id === selectedCase);
+  if (reported) {
     $('case-detail').replaceChildren(
-      el('h3', { textContent: liveCase().title, dir: 'auto' }),
-      el('ol', {}, ...state.log.map((note) => el('li', { textContent: note }))),
+      el('h3', { textContent: reported.title, dir: 'auto' }),
+      el('ol', {}, ...reported.log.map((note) => el('li', { textContent: note }))),
       button('Open on the phones', () => showView('phones')));
     return;
   }
-  const item = cases.find((other) => other.id === selectedCase);
+  const item = cases.find((other) => other.id === selectedCase) ?? cases[0];
   const field = (label, control, key, read = (value) => value) => {
     // "input" and not "change": redrawing the list on blur would swallow a click on it.
     control.oninput = () => {
@@ -510,7 +594,8 @@ async function testRules() {
       clauses: rules.clauses,
       history: historyLines(cases, TENANT_APARTMENT),
       questions_already_asked: true,
-      already_decided: null,
+      case_closed: false,
+      current_report: null,
     });
     renderMatch();
   } catch (error) {
@@ -522,10 +607,12 @@ async function testRules() {
 }
 
 function outcomeTitle(decision) {
+  if (decision.type === 'committee' && decision.urgent) return 'Urgent: building committee, and you are alerted';
   if (decision.type === 'committee') return 'Building committee handles it, ₪0 for you';
+  if (decision.type === 'tenant' && decision.urgent) return 'Urgent: tenant pays, and you are alerted';
   if (decision.type === 'tenant') return 'Tenant pays, ₪0 for you';
   if (decision.type === 'landlord') return 'Asks you first';
-  if (decision.type === 'urgent') return `Urgent, approved up to ${money(decision.cap)}. Call ${decision.contact.name}`;
+  if (decision.type === 'urgent') return `Urgent, approved up to ${money(decision.cap)}. Call ${decision.contact.self ? 'you' : decision.contact.name} first`;
   if (decision.contact.self) return 'You handle this one yourself';
   return `Approved up to ${money(decision.cap)}. Call ${decision.contact.name}${decision.afterHours ? ' in working hours' : ''}`;
 }
@@ -544,10 +631,11 @@ function renderMatch() {
   const decision = decideReport(matchedReport);
   $('match').replaceChildren(el('strong', { textContent: outcomeTitle(decision) }),
     para(matchedReport.english_summary), para(decision.reason));
-  const contactKey = Object.hasOwn(rules.contacts, matchedReport.category) ? matchedReport.category : 'general';
+  const category = decision.type === 'committee' ? 'committee' : matchedReport.category;
+  const contactKey = Object.hasOwn(rules.contacts, category) ? category : 'general';
   const hits = [
     decision.clause && `clause-${decision.clause.id}`,
-    decision.cap && `contact-${contactKey}`,
+    (decision.cap || decision.type === 'committee') && `contact-${contactKey}`,
     { approved: 'cap', urgent: 'urgentCap' }[decision.type],
   ];
   for (const row of document.querySelectorAll('#rules [data-rule]')) row.classList.toggle('hit', hits.includes(row.dataset.rule));
@@ -556,6 +644,7 @@ function renderMatch() {
 /** Fills the rule sheet with the current rules. */
 function renderRules() {
   const form = $('rules-form');
+  form.elements.landlordPhone.value = rules.landlordPhone;
   form.elements.cap.value = rules.cap;
   form.elements.urgentCap.value = rules.urgentCap;
   form.elements.start.value = rules.hours.start;
@@ -587,15 +676,13 @@ function saveRules() {
     return;
   }
   const data = new FormData($('rules-form'));
+  rules.landlordPhone = data.get('landlordPhone');
   rules.cap = Number(data.get('cap'));
   rules.urgentCap = Number(data.get('urgentCap'));
   rules.hours = { start: Number(data.get('start')), end: Number(data.get('end')) };
   for (const [key, contact] of Object.entries(rules.contacts)) {
-    const wasSelf = contact.self;
     contact.self = data.has(`self-${key}`);
-    if (contact.self) contact.name = LANDLORD;
-    else contact.name = wasSelf ? SAMPLE_RULES.contacts[key].name : data.get(`name-${key}`);
-    $('rules-form').elements[`name-${key}`].value = contact.name;
+    contact.name = data.get(`name-${key}`);
     contact.phone = data.get(`phone-${key}`);
   }
   for (const clause of rules.clauses) clause.payer = data.get(`payer-${clause.id}`);
@@ -643,7 +730,7 @@ $('restore').onclick = () => {
 $('restore-cases').onclick = () => {
   cases = structuredClone(SAMPLE_CASES);
   localStorage.removeItem(CASES_KEY);
-  if (selectedCase !== LIVE) selectedCase = cases[0].id;
+  if (!phoneCases().some((item) => item.id === selectedCase)) selectedCase = cases[0].id;
   renderInbox();
 };
 renderRules();
