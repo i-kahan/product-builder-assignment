@@ -21,6 +21,8 @@ let rules = loadSaved(RULES_KEY, SAMPLE_RULES);
 let cases = loadSaved(CASES_KEY, SAMPLE_CASES);
 let selectedCase = cases[0].id;
 let matchedReport = null;
+// Goes up on Start over, so a rule test that was still running is ignored.
+let demoRun = 0;
 let state;
 let incident;
 
@@ -513,6 +515,28 @@ function start() {
   renderInbox();
 }
 
+/** Puts the whole demo back to the sample. Only the visitor's AI key stays. */
+function startOver() {
+  demoRun += 1;
+  localStorage.removeItem(RULES_KEY);
+  localStorage.removeItem(CASES_KEY);
+  rules = structuredClone(SAMPLE_RULES);
+  cases = structuredClone(SAMPLE_CASES);
+  selectedCase = cases[0].id;
+  matchedReport = null;
+  $('clock-day').value = 'now';
+  $('clock-time').value = $('clock-time').defaultValue;
+  $('clock-time-label').hidden = true;
+  $('test-form').reset();
+  $('tenant-form').reset();
+  $('paste-form').reset();
+  $('rules-form').elements.end.setCustomValidity('');
+  $('saved').textContent = '';
+  renderRules();
+  start();
+  showView('phones');
+}
+
 function showView(name) {
   for (const view of document.querySelectorAll('.view')) view.hidden = view.id !== name;
   for (const tab of document.querySelectorAll('[data-view]')) {
@@ -630,11 +654,12 @@ function renderCaseDetail() {
 }
 
 async function testRules() {
+  const run = demoRun;
   const submit = $('test-form').querySelector('button');
   submit.disabled = true;
   $('match').replaceChildren('Checking…');
   try {
-    matchedReport = await ask('understand', {
+    const report = await ask('understand', {
       conversation: [{ from: 'tenant', text: $('test-input').value }],
       clauses: rules.clauses,
       history: historyLines(cases, TENANT_APARTMENT),
@@ -642,8 +667,11 @@ async function testRules() {
       case_closed: false,
       current_report: null,
     });
+    if (run !== demoRun) return;
+    matchedReport = report;
     renderMatch();
   } catch (error) {
+    if (run !== demoRun) return;
     console.error(error);
     $('match').replaceChildren(error.needsKey ? `${error.message} Add your own with "AI key" above.` : 'The assistant is not available right now. Please try again.');
   } finally {
@@ -756,7 +784,7 @@ for (const [formId, inputId] of [['tenant-form', 'tenant-input'], ['paste-form',
 }
 // The feed shrinks when a form opens under it. Keep the latest message in view.
 new ResizeObserver(() => { $('tenant-feed').scrollTop = $('tenant-feed').scrollHeight; }).observe($('tenant-feed'));
-$('reset').onclick = start;
+$('reset').onclick = startOver;
 $('open-key').onclick = openKey;
 $('key-cancel').onclick = () => $('key').close();
 $('key-form').onsubmit = () => {

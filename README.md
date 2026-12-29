@@ -26,8 +26,8 @@ To run it on your machine you need Node 22 or later and an Anthropic API key:
 - "All repairs" lists what needs the landlord, what to reimburse and what the rules handled. It shows
   editable sample repairs, plus the ones reported on the phones.
 - "My rules" shows the caps, contacts, hours and who pays, and marks the rules that decided. A change
-  is saved at once, and "Test my rules" shows its effect on any repair. "Start over" keeps edited
-  rules and sample repairs.
+  is saved at once, and "Test my rules" shows its effect on any repair. "Start over" resets
+  the whole demo to the samples, including edited rules and repairs.
 - "Pretend it is" sets the day and time, to try nights and weekends.
 
 ## Key decisions
@@ -56,8 +56,8 @@ To run it on your machine you need Node 22 or later and an Anthropic API key:
 - Sample data: the people, contract, contacts and past repairs. No message reaches a
   real person and no money moves. The chat text is sent to Anthropic's API.
 - The contract is preloaded. The app does not read a new one.
-- Refreshing the page or "Start over" clears the chat and the repairs reported in it. Edited rules and
-  sample repairs stay in that browser.
+- Refreshing the page clears the chat and the repairs reported in it. Edited rules and sample repairs
+  stay in that browser until "Start over".
 - After the tenant reports a new problem, the landlord can still answer the earlier one, but the tenant
   can send a quote or receipt only for the newest.
 - The receipt is shown to the landlord but not read or compared with the amount.
